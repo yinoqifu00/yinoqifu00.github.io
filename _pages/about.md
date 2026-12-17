@@ -83,7 +83,7 @@ PartGround: Benchmarking, Analyzing, and Improving VLM-Based 3D Generation
 Peizhou Cao, **Xinyu Lian**, Weixin Li
 
 Code coming soon! <strong><span class='show_paper_citations' data='DhtAFkwAAAAJ:ALROH1vI_8AC'></span></strong>
-- Benchmark 3D part-aware geneneration ability of frontier VLMs.
+- Benchmark 3D part-aware generation ability of frontier VLMs.
 </div>
 </div>
 
