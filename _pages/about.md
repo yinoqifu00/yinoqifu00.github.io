@@ -63,7 +63,7 @@ Code coming soon! <strong><span class='show_paper_citations' data='DhtAFkwAAAAJ:
 </div>
 </div>
 
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">Coming Soon</div><img src='images/simready.png' alt="sym" width="100%"></div></div>
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">ICLR 2027</div><img src='images/simready.png' alt="sym" width="100%"></div></div>
 <div class='paper-box-text' markdown="1">
 
 From Parts to Sim: Bottom-up Autoregressive Generation of Sim-Ready 3D Assets
@@ -72,6 +72,18 @@ From Parts to Sim: Bottom-up Autoregressive Generation of Sim-Ready 3D Assets
 
 Code coming soon! <strong><span class='show_paper_citations' data='DhtAFkwAAAAJ:ALROH1vI_8AC'></span></strong>
 - Sim-Ready 3D assets generation.
+</div>
+</div>
+
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">ICLR 2027</div><img src='images/part_ground.png' alt="sym" width="100%"></div></div>
+<div class='paper-box-text' markdown="1">
+
+PartGround: Benchmarking, Analyzing, and Improving VLM-Based 3D Generation
+
+Peizhou Cao, **Xinyu Lian**, Weixin Li
+
+Code coming soon! <strong><span class='show_paper_citations' data='DhtAFkwAAAAJ:ALROH1vI_8AC'></span></strong>
+- Benchmark 3D part-aware geneneration ability of frontier VLMs.
 </div>
 </div>
 
