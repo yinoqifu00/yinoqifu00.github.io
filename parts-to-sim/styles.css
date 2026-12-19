@@ -32,6 +32,7 @@ img,video{display:block;max-width:100%}
 .authors div,.affiliations div,.credits{display:flex;flex-wrap:wrap;justify-content:center;column-gap:1.15em}
 .authors span,.affiliations span,.credits span{white-space:nowrap}
 sup{position:relative;vertical-align:baseline;top:-.56em;font-size:.66em;font-weight:550;line-height:0;letter-spacing:0}
+.authors a:hover,.authors a:focus-visible{color:#263ea7;text-decoration:underline;text-underline-offset:.17em;text-decoration-thickness:.08em}
 .authors sup{margin-left:2px;color:#637294}
 .affiliations{margin:12px auto 0;color:#414a5b;font-size:clamp(14px,1.06vw,16px);line-height:1.55;letter-spacing:-.012em}
 .affiliations sup{margin-right:2px}
