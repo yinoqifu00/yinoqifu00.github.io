@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Parts to Sim — Bottom-Up Autoregressive Generation of Sim-Ready 3D Assets</title>
+  <meta name="description" content="From Parts to Sim generates articulated 3D assets from images or text. Explore generated parts, joints, physical attributes, and sim-to-real robot experiments.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="From Parts to Sim">
+  <meta property="og:description" content="Bottom-Up Autoregressive Generation of Sim-Ready 3D Assets">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="figures/teaser.webp">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.71.08-.71 1.16.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.27-5.24-5.68 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.3 3.16 1.18a11.2 11.2 0 0 1 5.75 0c2.2-1.48 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05a4.46 4.46 0 0 1 1.18 3.09c0 4.42-2.69 5.38-5.26 5.67.42.36.78 1.06.78 2.13v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 6v12m7-12v12" stroke-width="3.2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="enlarge" viewBox="0 0 24 24"><path d="M15 4h5v5m0-5-6.5 6.5M9 20H4v-5m0 5 6.5-6.5"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  </svg>
+  <header class="masthead">
+    <h1><span class="title">From <span class="parts">Parts</span> to <span class="sim">Sim</span></span> <span class="subtitle">Bottom-Up Autoregressive Generation of Sim-Ready 3D Assets</span></h1>
+    <div class="authors">
+      <div><span>Xinyu Lian<sup>1,2*</sup></span> <span>Jian Mao<sup>3,2*</sup></span> <span>Wanshui Gan<sup>2*</sup></span> <span>Jinghao Yan<sup>4,2</sup></span> <span>Kaixu Chen<sup>4,2</sup></span> <span>Manwen Liao<sup>5,2</sup></span> <span>Weipeng Zhong<sup>6,2</sup></span></div>
+      <div><span>Qiao Yu<sup>2</sup></span> <span>Yunsong Zhou<sup>2</sup></span> <span>Jiafei Cao<sup>2</sup></span> <span>Chunhua Shen<sup>7,2</sup></span> <span>Guang Chen<sup>3,8†</sup></span> <span>Bo Dai<sup>5†</sup></span> <span>Zhaoyang Lyu<sup>2†‡</sup></span></div>
+    </div>
+    <div class="affiliations">
+      <div><span><sup>1</sup>Fudan University</span> <span><sup>2</sup>Shanghai Artificial Intelligence Laboratory</span> <span><sup>3</sup>Tongji University</span></div>
+      <div><span><sup>4</sup>University of Science and Technology of China</span> <span><sup>5</sup>The University of Hong Kong</span></div>
+      <div><span><sup>6</sup>Shanghai Jiao Tong University</span> <span><sup>7</sup>Zhejiang University</span> <span><sup>8</sup>Shanghai Innovation Institute</span></div>
+    </div>
+    <div class="credits"><span>* Equal contribution</span><span>† Corresponding authors</span><span>‡ Project lead</span></div>
+    <nav class="resources" aria-label="Paper resources">
+      <button type="button" class="paper" disabled title="Paper link coming soon"><svg><use href="#file"/></svg>Paper</button>
+      <button type="button" class="code" disabled title="Code is not available yet"><svg><use href="#github"/></svg>Code</button>
+      <a href="#demos"><svg><use href="#play"/></svg>Video Demos</a>
+    </nav>
+  </header>
+  <main>
+    <section class="showcase" aria-label="Generated assets in motion" aria-roledescription="carousel">
+      <div class="showcase-inner">
+        <button type="button" class="circle previous" aria-label="Previous model"><svg><use href="#arrow"/></svg></button>
+        <div id="models" aria-live="polite"></div>
+        <button type="button" class="circle next" aria-label="Next model"><svg><use href="#arrow"/></svg></button>
+      </div>
+      <div class="pager"><div class="dots"></div><button class="motion" aria-label="Pause previews"><svg><use href="#pause"/></svg></button></div>
+    </section>
+    <nav class="jump" aria-label="Project sections">
+      <div>
+        <a class="home" href="#top" aria-label="Back to top"><img src="mark.svg" width="28" height="28" alt=""></a>
+        <a href="#overview">Overview</a><a href="#method">Method</a><a href="#results" aria-label="Comparisons"><span>Comparisons</span><span class="short">Results</span></a><a href="#samples">Samples</a><a href="#applications">Applications</a><a href="#demos" aria-label="Video Demos"><span>Video Demos</span><span class="short">Demos</span></a>
+      </div>
+    </nav>
+    <section class="section" id="overview">
+      <h2>Overview</h2>
+      <p class="intro">Given an image or a text prompt, our model generates <strong>articulated 3D assets</strong> that can move in a simulator. It builds detailed meshes, groups components that move together into rigid links, and specifies the joints and physical properties that govern their motion.</p>
+      <figure>
+        <img src="figures/teaser.webp" width="2480" height="1395" alt="Generated components form rigid groups. A robot illustrates link properties and joints. Simulated interactions train a robot to open a physical microwave.">
+        <figcaption>Generated assets export directly to USD and URDF. We use trajectories from these assets to train robot policies in simulation and test them on real objects.</figcaption>
+      </figure>
+    </section>
+    <section class="section" id="method">
+      <h2>Method</h2>
+      <p class="intro">A drawer front and its handle are separate meshes, yet they slide as one rigid link. Our autoregressive transformer models these two levels separately. In a single sequence, it generates the layout, component meshes, rigid links, and joints, including their motion limits and dynamics.</p>
+      <figure>
+        <img src="figures/method.webp" width="1920" height="853" loading="lazy" alt="An autoregressive transformer builds a microscope from component meshes, groups them into links, and connects the links in a kinematic tree.">
+        <figcaption>We co-train on <strong>430K part-aware assets</strong> and <strong>30K simulation-ready assets</strong>. The first set teaches geometry. The second adds supervision for links, joints, and physical attributes.</figcaption>
+      </figure>
+      <h3 id="data-pipeline">Mobility-PhyX Data Pipeline</h3>
+      <p class="intro">Mobility-PhyX swaps geometric components and branches of the kinematic tree to create new objects. It then assigns physical properties to links and estimates how each joint responds to force.</p>
+      <figure><img src="figures/data.webp" width="2220" height="1422" loading="lazy" alt="Dual-level data augmentation followed by link-level and joint-level physical property estimation."></figure>
+    </section>
+    <section class="section" id="results">
+      <h2>Comparisons</h2>
+      <p class="intro">On the PartNet-Mobility test set, our model identifies the correct joint type for <strong>92% of matched joints</strong> from a single image. The mean error in the predicted joint axis is <strong>3.4°</strong>.</p>
+      <div class="tabs" role="tablist" aria-label="Generation results">
+        <button role="tab" id="image-tab" aria-controls="from-image" aria-selected="true">Image input</button>
+        <button role="tab" id="text-tab" aria-controls="from-text" aria-selected="false" tabindex="-1">Text input</button>
+        <button role="tab" id="complex-tab" aria-controls="structure" aria-selected="false" tabindex="-1">Complex assets</button>
+      </div>
+      <div id="from-image" role="tabpanel" aria-labelledby="image-tab">
+        <figure>
+          <img src="figures/comparison.webp" width="2750" height="1425" loading="lazy" alt="A cabinet and office chair compared across our method, PhysX-Anything, Articraft, and SINGAPO, with surface normals, articulated poses, and link graphs.">
+          <figcaption>Compare the cabinet doors and the casters of the chair. In each graph, a node represents a rigid link and an edge represents a joint.</figcaption>
+        </figure>
+        <div class="table-wrap" role="region" aria-label="Image-conditioned results" tabindex="0">
+          <table>
+            <thead><tr><th>Method</th><th>PSNR ↑</th><th><abbr title="Chamfer distance">CD</abbr> ↓</th><th>F-score ↑</th><th>Joint type acc. ↑</th><th>Axis error ↓</th></tr></thead>
+            <tbody>
+              <tr><th>PhysX-Anything</th><td>8.899</td><td>0.06</td><td>0.45</td><td>72%</td><td>30.00°</td></tr>
+              <tr><th>SINGAPO</th><td>7.423</td><td>0.08</td><td>0.43</td><td>67%</td><td>11.52°</td></tr>
+              <tr><th>Articraft</th><td>8.565</td><td>0.08</td><td>0.33</td><td>90%</td><td>15.22°</td></tr>
+              <tr class="ours"><th>Ours</th><td>12.17</td><td>0.02</td><td>0.52</td><td>92%</td><td>3.40°</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">CD denotes Chamfer distance. ↑ Higher is better. ↓ Lower is better.</p>
+      </div>
+      <div id="from-text" role="tabpanel" aria-labelledby="text-tab" hidden>
+        <figure class="narrow">
+          <img src="figures/prompts.webp" width="1930" height="1574" loading="lazy" alt="Text prompts for a double-sink vanity and folding glasses with generated objects from our method and Articraft.">
+          <figcaption>The prompts specify which parts should move, from sliding drawers to the hinged temples of a pair of glasses.</figcaption>
+        </figure>
+        <div class="table-wrap" role="region" aria-label="Text-conditioned results" tabindex="0">
+          <table>
+            <thead><tr><th>Method</th><th>PSNR ↑</th><th>Kinematic score ↑</th><th>CLIP-T ↑</th></tr></thead>
+            <tbody><tr><th>Articraft</th><td>8.754</td><td>0.80</td><td>20.8</td></tr>
+              <tr class="ours"><th>Ours</th><td>10.71</td><td>0.80</td><td>22.8</td></tr></tbody>
+          </table>
+        </div>
+        <p class="note">↑ Higher is better. Both methods achieve the same kinematic score.</p>
+      </div>
+      <div id="structure" role="tabpanel" aria-labelledby="complex-tab" hidden>
+        <figure class="narrow">
+          <img src="figures/structure.webp" width="1910" height="1780" loading="lazy" alt="Input images, surface normals, joint axes, and kinematic graphs for a rover, a piano, an oscilloscope, and a motorboat.">
+          <figcaption>The piano has many keys that move independently. The boat has far fewer moving parts, even though its hull contains detailed geometry. <a class="more-link" href="#samples">Explore more samples ↓</a></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="section" id="samples">
+      <h2>Generated Samples</h2>
+      <p class="intro">Select an object to compare the input image, surface normals, joint axes, and kinematic tree.</p>
+      <div class="sample-mode" role="group" aria-label="Views shown for each sample">
+        <button aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+          Input &amp; normals
+        </button>
+        <button aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4M5 16v-4h14v4"/></svg>
+          Joints &amp; structure
+        </button>
+      </div>
+      <div class="sample-grid" id="sample-grid"></div>
+      <button class="more-samples" aria-expanded="false" aria-controls="sample-grid"><span>Show all 24 samples</span><svg><use href="#arrow"/></svg></button>
+    </section>
+    <section class="section" id="applications">
+      <h2>Downstream Applications</h2>
+      <p class="intro">Can a robot learn to open a real microwave from simulated examples? We fine-tune <strong>π<sub>0.5</sub></strong> on trajectories collected entirely in simulation using generated assets. We then test the same policy on unseen simulated objects and physical devices without further adaptation.</p>
+      <figure>
+        <img src="figures/policy.webp" width="2550" height="803" loading="lazy" alt="Simulation and real-world success rates are 100% and 60% for closing a laptop, 85% and 40% for closing a microwave, and 65% and 35% for opening a microwave.">
+        <figcaption>Across 20 real-world trials per task, the robot closed the laptop 12 times, closed the microwave 8 times, and opened it 7 times.</figcaption>
+      </figure>
+      <details>
+        <summary>Real and simulated environments <svg><use href="#arrow"/></svg></summary>
+        <figure><img src="figures/environment.webp" width="2200" height="697" loading="lazy" alt="Physical robot workstation alongside the matching tabletop environment in simulation."></figure>
+      </details>
+    </section>
+    <section class="section" id="demos">
+      <h2>Video Demos</h2>
+      <p class="intro">The left view shows surface normals. The right view marks the joints as the object moves.</p>
+      <div class="selector" role="group" aria-label="Select a video"></div>
+      <div class="theater" aria-live="polite">
+        <video id="player" controls loop muted playsinline preload="none" poster="media/robot-full.jpg" src="media/robot.mp4" aria-label="Humanoid robot"></video>
+        <div class="legend"><h3>Humanoid robot</h3><p></p></div>
+      </div>
+    </section>
+  </main>
+  <footer><span>Page design inspired by <a href="https://threedle.github.io/ll3m/" target="_blank" rel="noopener noreferrer">LL3M</a></span><a href="#top">Back to top <svg><use href="#up"/></svg></a></footer>
+  <dialog id="sample-viewer" aria-labelledby="sample-heading">
+    <div class="sample-header">
+      <h3 id="sample-heading" aria-live="polite"></h3>
+      <button class="sample-close" aria-label="Close sample" autofocus><svg><use href="#exit"/></svg></button>
+    </div>
+    <div class="four-views"></div>
+    <div class="sample-controls">
+      <button class="sample-back" aria-label="Previous sample"><svg><use href="#arrow"/></svg></button>
+      <span class="sample-counter"></span>
+      <button class="sample-next" aria-label="Next sample"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+  <dialog id="viewer" aria-label="Expanded figure">
+    <div class="viewer-bar"><button class="zoom-level">Zoom in</button><button class="close" aria-label="Close figure"><svg><use href="#exit"/></svg></button></div>
+    <div class="scroll"><img alt=""></div>
+  </dialog>
+</body>
+</html>
