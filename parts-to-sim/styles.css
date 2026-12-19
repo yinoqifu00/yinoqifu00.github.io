@@ -19,14 +19,16 @@ svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .icons{position:absolute;width:0;height:0}
 img,video{display:block;max-width:100%}
 ::selection{background:#dce4ff;color:#101b47}
-.masthead{padding:clamp(30px,4.4vh,54px) 22px 0;text-align:center}
+.masthead{padding:clamp(26px,3.5vh,48px) 22px 0;text-align:center}
 .title,.subtitle{display:block}
 .title{font-size:clamp(48px,5.6vw,82px);font-weight:800;word-spacing:.055em;letter-spacing:-.055em;line-height:1.13;color:#121824}
 .parts,.sim{color:transparent;background-clip:text;-webkit-background-clip:text;padding-right:.04em;margin-right:-.04em}
 .parts{background-image:linear-gradient(105deg,#7645e9 0%,#534fea 55%,#385cf1 100%)}
 .sim{background-image:linear-gradient(105deg,#4059ed 0%,#2386e7 55%,#0aabc8 100%)}
 .subtitle{font-size:clamp(22px,2.09vw,32px);font-weight:650;letter-spacing:-.032em;line-height:1.3;margin:10px auto 0}
-.authors{margin:20px auto 0;color:#3656c0;font-weight:510;font-size:clamp(15px,1.23vw,18px);line-height:1.68;letter-spacing:-.021em}
+.venue{display:flex;align-items:center;justify-content:center;gap:.75em;margin-top:12px;color:var(--blue);font:760 clamp(16px,1.36vw,21px)/1.25 Manrope,Inter,sans-serif;letter-spacing:.045em}
+.venue::before,.venue::after{content:"";width:2.3em;height:1px;background:#becafa}
+.authors{margin:12px auto 0;color:#3656c0;font-weight:510;font-size:clamp(15px,1.23vw,18px);line-height:1.68;letter-spacing:-.021em}
 .authors div,.affiliations div,.credits{display:flex;flex-wrap:wrap;justify-content:center;column-gap:1.15em}
 .authors span,.affiliations span,.credits span{white-space:nowrap}
 sup{position:relative;vertical-align:baseline;top:-.56em;font-size:.66em;font-weight:550;line-height:0;letter-spacing:0}
@@ -39,7 +41,7 @@ sup{position:relative;vertical-align:baseline;top:-.56em;font-size:.66em;font-we
 .resources svg{width:19px;height:19px}
 .resources a:hover{transform:translateY(-2px);background:#3445b8;box-shadow:0 6px 14px #21358420}
 .resources button:disabled{color:#707b90;cursor:not-allowed;background:#edf0f5}
-.showcase{padding:0 20px;margin:clamp(25px,3.6vh,46px) auto 30px;position:relative;isolation:isolate}
+.showcase{padding:0 20px;margin:clamp(22px,2.8vh,40px) auto 30px;position:relative;isolation:isolate}
 .showcase-inner{max-width:1280px;margin:0 auto;position:relative;padding:0 5%;display:flex;align-items:center;justify-content:center}
 .showcase-inner::before{content:'';position:absolute;inset:46% 0 1%;pointer-events:none;z-index:-1;background:repeating-linear-gradient(30deg,#788be222 0 1px,transparent 1px 24px),repeating-linear-gradient(-30deg,#788be222 0 1px,transparent 1px 24px);mask-image:radial-gradient(ellipse 55% 46% at center 58%,#000 30%,transparent)}
 .circle{width:44px;height:44px;background:#fff;border:1px solid #e2e5ef;border-radius:50%;display:grid;place-items:center;transition:color .15s,border-color .15s,transform .15s;box-shadow:0 3px 12px #1e2f5c0c;position:absolute;top:calc(50% - 38px);z-index:2;color:#3e4659}
@@ -143,7 +145,8 @@ dialog::backdrop{background:#0c1225b8;backdrop-filter:blur(6px)}
   .masthead{padding-top:25px}
   .title{font-size:min(8.6vh,70px)}
   .subtitle{font-size:min(2.1vw,27px);margin-top:7px}
-  .authors{margin-top:17px;font-size:16px;line-height:1.62}
+  .venue{margin-top:9px}
+  .authors{margin-top:10px;font-size:16px;line-height:1.62}
   .affiliations{margin-top:8px;font-size:14px;line-height:1.5}
   .credits{margin-top:6px;font-size:12px}
   .resources{margin-top:17px}
@@ -177,7 +180,8 @@ dialog::backdrop{background:#0c1225b8;backdrop-filter:blur(6px)}
   .masthead{padding:28px 16px 0}
   .title{font-size:clamp(32px,10.7vw,58px);line-height:1.18}
   .subtitle{font-size:clamp(17px,4.5vw,23px);max-width:500px;line-height:1.4;margin-top:9px;letter-spacing:-.026em}
-  .authors{font-size:clamp(13px,3.42vw,15px);line-height:1.57;gap:3px 12px;margin:18px auto 0}
+  .venue{margin-top:11px;font-size:15px}
+  .authors{font-size:clamp(13px,3.42vw,15px);line-height:1.57;gap:3px 12px;margin:12px auto 0}
   .affiliations{font-size:clamp(11.5px,2.96vw,13px);gap:2px 10px;line-height:1.54;margin-top:12px}
   .affiliations span{white-space:normal;text-wrap:balance}
   .credits{font-size:11px;gap:1px 10px;line-height:1.5;margin-top:9px}
