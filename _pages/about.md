@@ -87,7 +87,31 @@ Code coming soon! <strong><span class='show_paper_citations' data='DhtAFkwAAAAJ:
 </div>
 </div>
 
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">arXiv</div><a href="images/wet-op-bench.png"><img src="images/wet-op-bench.png" alt="WET-OP Bench overview of simulated laboratory tasks and evaluation" width="100%" loading="lazy" style="box-sizing: border-box; padding: 2em .4em .4em;"></a></div></div>
+<div class='paper-box-text' markdown="1">
 
+[Beyond Motion Execution: Benchmarking Embodied Agents on Wet-Lab Operations and Procedures](https://arxiv.org/html/2612.05836)
+
+Xing Gao\*, Jiantong Chen\*, Zihou Zhu\*, Yude Zou\*, Xinyu Li\*, Yifei Yao, Shuai Wang, Zhaoyang Lyu, Jiafei Cao, Jianming Ma, Guanbo Jiao, Yukai Wang, Jian Mao, Kaixu Chen, **Xinyu Lian**, Shengxin Zhang, Dong Wang, Dongzhan Zhou, Ning Gao, Haoxiang Ma, Ningyu Yan, Bin Zhao, Weinan Zhang, Chunhua Shen
+
+[**Project Page**](https://sage-physicalai.github.io/Wet-OP-Bench-doc/)
+
+- WET-OP Bench evaluates whether dual-arm robots achieve the intended outcomes across 20 simulated laboratory tasks.
+</div>
+</div>
+
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">arXiv</div><a href="images/echo-roboworld.png"><img src="images/echo-roboworld.png" alt="Echo-RoboWorld overview of robot video generation and training data" width="100%" loading="lazy" style="box-sizing: border-box; padding: 2em .4em .4em;"></a></div></div>
+<div class='paper-box-text' markdown="1">
+
+[Action-Conditioned Video World Model as a Generalist Robotic Data Platform](https://arxiv.org/abs/2612.18985)
+
+Weiyang Jin, Haoyu Wu, Songchun Zhang, Jun-hao Zhuang, Yaowei Li, Zihan Su, Yuming Li, Haoran Li, **Xinyu Lian**, Xiaoxiao Ma, Sihan Xu, Shuai Liu, Haoyang Huang, Zeyue Xue, Nan Duan, Xihui Liu
+
+[**Project Page**](https://waynejin0918.github.io/echo-roboworld-page/) · [**Code**](https://github.com/WayneJin0918/Echo-RoboWorld)
+
+- Echo-RoboWorld generates first-person robot videos and pairs them with the original action commands for policy training.
+</div>
+</div>
 
 
 - More works regarding artist mesh generation voxel neural renderer and scene-level real2sim are coming!
