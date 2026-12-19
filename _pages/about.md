@@ -66,7 +66,7 @@ Code coming soon! <strong><span class='show_paper_citations' data='DhtAFkwAAAAJ:
 <div class='paper-box'><div class='paper-box-image'><div><div class="badge">ICLR 2027</div><img src='images/simready.png' alt="sym" width="100%"></div></div>
 <div class='paper-box-text' markdown="1">
 
-From Parts to Sim: Bottom-up Autoregressive Generation of Sim-Ready 3D Assets
+[From Parts to Sim: Bottom-up Autoregressive Generation of Sim-Ready 3D Assets](/parts-to-sim/)
 
 **Xinyu Lian\***, Jian Mao\*, Wanshui Gan\*, Jinghao Yan, Kaixu Chen, Manwen Liao, Weipeng Zhong, Qiao Yu, Yunsong Zhou, Jiafei Cao, Chunhua Shen, Guang Chen, Bo Dai, Zhaoyang Lyu
 
