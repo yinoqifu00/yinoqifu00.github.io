@@ -78,7 +78,7 @@ Code coming soon! <strong><span class='show_paper_citations' data='DhtAFkwAAAAJ:
 <div class='paper-box'><div class='paper-box-image'><div><div class="badge">ICLR 2027</div><img src='images/part_ground.png' alt="sym" width="100%"></div></div>
 <div class='paper-box-text' markdown="1">
 
-PartGround: Benchmarking, Analyzing, and Improving VLM-Based 3D Generation
+[PartGround: Benchmarking, Analyzing, and Improving VLM-Based 3D Generation](https://arxiv.org/abs/2612.33941)
 
 Peizhou Cao, **Xinyu Lian**, Weixin Li
 
