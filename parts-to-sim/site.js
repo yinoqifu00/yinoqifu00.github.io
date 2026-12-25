@@ -204,6 +204,29 @@ window.addEventListener('scroll',trackSection,{passive:true});
 window.addEventListener('resize',trackSection);
 trackSection();
 
+const copyCitation = $('#copy-citation');
+if (copyCitation) {
+  const citation = $('#bibtex code');
+  const label = copyCitation.querySelector('span');
+  let resetCopyLabel;
+  copyCitation.hidden = false;
+  copyCitation.addEventListener('click', async () => {
+    clearTimeout(resetCopyLabel);
+    try {
+      await navigator.clipboard.writeText(citation.textContent);
+      label.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(citation);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = 'Selected';
+    }
+    resetCopyLabel = setTimeout(() => { label.textContent = 'Copy'; }, 2200);
+  });
+}
+
 // Preserve table values and their headings when metrics stack on mobile.
 for (const table of all('.table-wrap table')) {
   const headings = Array.from(table.tHead.rows[0].cells, c => c.textContent);

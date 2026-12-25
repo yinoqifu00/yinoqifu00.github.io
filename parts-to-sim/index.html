@@ -11,13 +11,15 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="figures/teaser.webp">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=authors">
-  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=citation">
+  <script src="site.js?v=citation" defer></script>
 </head>
 <body id="top">
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></symbol>
     <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.71.08-.71 1.16.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.27-5.24-5.68 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.3 3.16 1.18a11.2 11.2 0 0 1 5.75 0c2.2-1.48 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05a4.46 4.46 0 0 1 1.18 3.09c0 4.42-2.69 5.38-5.26 5.67.42.36.78 1.06.78 2.13v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+    <symbol id="quote" viewBox="0 0 24 24"><path d="M3 6h7v7l-4 5H3l3-5H3zM14 6h7v7l-4 5h-3l3-5h-3z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke-width="1.3"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 6v12m7-12v12" stroke-width="3.2"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -39,9 +41,10 @@
     </div>
     <div class="credits"><span>* Equal contribution</span><span>† Corresponding authors</span><span>‡ Project lead</span></div>
     <nav class="resources" aria-label="Paper resources">
-      <button type="button" class="paper" disabled title="Paper link coming soon"><svg><use href="#file"/></svg>Paper</button>
+      <a class="paper" href="https://arxiv.org/abs/2612.39800" target="_blank" rel="noopener noreferrer"><svg><use href="#file"/></svg>Paper</a>
       <button type="button" class="code" disabled title="Code is not available yet"><svg><use href="#github"/></svg>Code</button>
-      <a href="#demos"><svg><use href="#play"/></svg>Video Demos</a>
+      <a href="#demos" aria-label="Video Demos"><svg><use href="#play"/></svg><span><span class="video-label">Video </span>Demos</span></a>
+      <a href="#bibtex"><svg><use href="#quote"/></svg>BibTeX</a>
     </nav>
   </header>
   <main>
@@ -57,6 +60,7 @@
       <div>
         <a class="home" href="#top" aria-label="Back to top"><img src="mark.svg" width="28" height="28" alt=""></a>
         <a href="#overview">Overview</a><a href="#method">Method</a><a href="#results" aria-label="Comparisons"><span>Comparisons</span><span class="short">Results</span></a><a href="#samples">Samples</a><a href="#applications">Applications</a><a href="#demos" aria-label="Video Demos"><span>Video Demos</span><span class="short">Demos</span></a>
+        <a href="#bibtex"><span>BibTeX</span><span class="short">Cite</span></a>
       </div>
     </nav>
     <section class="section" id="overview">
@@ -160,6 +164,28 @@
       <div class="theater" aria-live="polite">
         <video id="player" controls loop muted playsinline preload="none" poster="media/robot-full.jpg" src="media/robot.mp4" aria-label="Humanoid robot"></video>
         <div class="legend"><h3>Humanoid robot</h3><p></p></div>
+      </div>
+    </section>
+    <section class="section" id="bibtex" aria-labelledby="citation-title">
+      <h2 id="citation-title">BibTeX</h2>
+      <div class="citation">
+        <div class="citation-bar">
+          <a href="https://huggingface.co/papers/2612.39800" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+          <a href="citation.bib" download="parts-to-sim.bib">Download .bib</a>
+          <button type="button" id="copy-citation" hidden><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy</span></button>
+        </div>
+        <pre><code>@misc{lian2026partssim<wbr>bottomupautoregressive,
+  title={From Parts to Sim: Bottom-Up Autoregressive Generation of Sim-Ready 3D Assets},
+  author={<span>Xinyu Lian and Jian Mao and Wanshui Gan and Jinghao Yan and
+          Kaixu Chen and Manwen Liao and Weipeng Zhong and Qiao Yu and
+          Yunsong Zhou and Jiafei Cao and Chunhua Shen and Guang Chen and
+          Bo Dai and Zhaoyang Lyu</span>},
+  year={2026},
+  eprint={2612.39800},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.39800},
+}</code></pre>
       </div>
     </section>
   </main>
