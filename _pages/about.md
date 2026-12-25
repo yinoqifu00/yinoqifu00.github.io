@@ -126,6 +126,21 @@ Kaixu Chen, **Xinyu Lian**, Weipeng Zhong, Li Luo, Bo Dai, Feng Zhao, Zhaoyang L
 </div>
 </div>
 
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">arXiv</div><a href="images/spatial-coding-first-exam.webp"><img src="images/spatial-coding-first-exam.webp" alt="Spatial Coding First Exam compares scene reconstructions for driving, indoor and tabletop scenes and tests them in robot manipulation tasks." width="100%" loading="lazy" style="box-sizing: border-box; padding: 2em .4em .4em;"></a></div></div>
+<div class='paper-box-text' markdown="1">
+
+[Spatial Coding First Exam: Evaluating Native Spatial Coding of VLMs in Metric Space](https://arxiv.org/abs/2612.39846)
+
+Wanshui Gan\*, Jinghao Yan\*, Kaixu Chen\*, **Xinyu Lian\***, Qiao Yu\*, Junjie Liu, Jinlong Jiang, Yingxiang Xu, Xueyuan Wei, Yixuan Yang, Xudong Xu, Peizhou Cao, Tao Lu, Linna Yin, Zhaoyang Lyu, Tianfan Xue, Bin Zhao, Chunhua Shen, Weinan Zhang
+
+<small>&#42; Core contributor</small>
+
+[**Project Page**](https://ganwanshui.github.io/Spatial-Coding-First-Exam/) · [**Code**](https://github.com/GANWANSHUI/Spatial-Coding-First-Exam) · [**Hugging Face**](https://huggingface.co/papers/2612.39846)
+
+- Spatial Coding First Exam tests how accurately vision-language models can turn a single image into an executable 3D scene at real-world scale.
+</div>
+</div>
+
 - More works regarding artist mesh generation voxel neural renderer and scene-level real2sim are coming!
 
 # 📖 Educations
