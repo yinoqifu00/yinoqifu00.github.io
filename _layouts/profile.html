@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.author.name }} · Fudan University</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ site.url }}/">
+  <meta property="og:title" content="{{ site.author.name }} · Fudan University">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:image" content="{{ site.url }}/{{ site.author.avatar }}">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="preload" href="/parts-to-sim/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/profile.css">
+  <script>
+    document.documentElement.classList.add('js');
+    try { document.documentElement.dataset.theme = localStorage.getItem('profile-theme') || 'light'; } catch {}
+  </script>
+  <script src="/assets/js/profile.js" defer></script>
+  <script src="/assets/js/arm.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#-publications">Skip to publications</a>
+  <header class="bar">
+    <div class="wrap nav-row">
+      <a href="#about-me" class="brand"><img src="/assets/mark.svg" width="29" height="30" alt="">{{ site.author.name }}</a>
+      <nav id="navigation" aria-label="Primary">
+        <a href="#about-me" aria-current="location">About</a>
+        <a href="#-news">News</a>
+        <a href="#-publications">Publications</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="theme tool" aria-label="Dark mode" aria-pressed="false">
+        <svg class="moon"><use href="/assets/icons.svg#moon"/></svg><svg class="sun"><use href="/assets/icons.svg#sun"/></svg>
+      </button>
+      <button class="toggle tool" aria-controls="navigation" aria-label="Menu" aria-expanded="false">
+        <svg><use href="/assets/icons.svg#menu"/></svg><svg><use href="/assets/icons.svg#close"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" id="about-me" aria-label="About">
+      <div class="bio">
+        <div class="identity">
+          <img class="portrait" src="/{{ site.author.avatar }}" alt="{{ site.author.name }}" width="110" height="110">
+          <div>
+            <h1>{{ site.author.name }}</h1>
+            <p class="role">Ph.D. Student at Fudan University</p>
+            <p class="location"><svg><use href="/assets/icons.svg#pin"/></svg>{{ site.author.location }}</p>
+          </div>
+        </div>
+        <div class="intro">{{ content }}</div>
+        <div class="socials">
+          <a href="mailto:{{ site.author.email }}"><svg><use href="/assets/icons.svg#mail"/></svg>Email</a>
+          <a href="{{ site.author.googlescholar }}"><svg><use href="/assets/icons.svg#scholar"/></svg>Google Scholar</a>
+          <a href="https://github.com/yinoqifu00"><svg><use href="/assets/icons.svg#github"/></svg>GitHub</a>
+          <a href="#wechat" aria-label="WeChat"><svg><use href="/assets/icons.svg#wechat"/></svg>WeChat</a>
+        </div>
+      </div>
+      <div class="art">
+        <canvas id="arm" width="460" height="380" tabindex="0" role="img" aria-label="Robotic arm point cloud. Drag or press the left and right arrow keys to rotate. Press Home to reset."></canvas>
+        <span aria-hidden="true"><svg><use href="/assets/icons.svg#rotate"/></svg>Drag to rotate</span>
+      </div>
+    </section>
+    <section id="-news" class="news" aria-labelledby="news-title">
+      <h2 id="news-title"><svg><use href="/assets/icons.svg#news"/></svg>News</h2>
+      <div>
+        {% for item in page.news %}
+        <div class="update"><span>{{ item.date }}</span><p><a href="#{{ item.target }}">{{ item.paper }}</a> {{ item.text }}</p></div>
+        {% endfor %}
+      </div>
+    </section>
+    <section id="-publications" class="section papers" aria-labelledby="papers-title">
+      <div class="papers-bar">
+        <h2 id="papers-title">Publications</h2>
+        <div class="filters" role="group" aria-label="Filter publications by topic">
+          <button type="button" aria-pressed="true" data-topic="all">All</button>
+          {% assign topics = "3D Generation,Embodied AI,World Models" | split: "," %}
+          {% for topic in topics %}<button type="button" data-topic="{{ topic }}" aria-pressed="false">{{ topic }}</button>{% endfor %}
+        </div>
+        <span class="sr" role="status" id="filter-status"></span>
+      </div>
+      {% for pub in site.data.publications %}
+      <article class="paper-box" id="{{ pub.id }}" data-topics="{{ pub.topics | join: '|' }}">
+        <a class="thumbnail" href="/{{ pub.image }}" aria-label="Enlarge figure for {{ pub.title | escape }}">
+          {% if pub.id == 'parts-to-sim' %}
+          <div class="samples">
+            <img src="/parts-to-sim/media/robot.jpg" width="708" height="640" alt="">
+            <img src="/parts-to-sim/media/piano.jpg" width="496" height="610" alt="">
+          </div>
+          {% else %}
+          <img src="/{{ pub.image }}" loading="lazy" alt="">
+          {% endif %}
+          <span><svg><use href="/assets/icons.svg#expand"/></svg></span>
+        </a>
+        <div class="details">
+          <span class="venue{% if pub.venue == 'arXiv' %} preprint{% endif %}">{{ pub.venue }}</span>
+          <h3><a href="{{ pub.title_link | default: pub.paper }}">{{ pub.title | escape }}</a></h3>
+          <p class="authors">{{ pub.authors | escape | replace: 'Xinyu Lian', '<strong>Xinyu Lian</strong>' | replace: '*', '<sup>*</sup>' }}{% if pub.note %} <small>{{ pub.note }}</small>{% endif %}</p>
+          <p class="summary">{{ pub.summary }}</p>
+          <div class="resources">
+            <a href="{{ pub.paper }}"><svg><use href="/assets/icons.svg#paper"/></svg>Paper</a>
+            {% if pub.project %}<a href="{{ pub.project }}"><svg><use href="/assets/icons.svg#project"/></svg>Project Page</a>{% endif %}
+            {% if pub.code %}<a href="{{ pub.code }}"><svg><use href="/assets/icons.svg#github"/></svg>Code</a>{% endif %}
+            {% if pub.bibtex %}<a href="{{ pub.bibtex }}"><svg><use href="/assets/icons.svg#quotes"/></svg>BibTeX</a>{% endif %}
+            {% if pub.hugging_face %}<a href="{{ pub.hugging_face }}"><svg><use href="/assets/icons.svg#out"/></svg>Hugging Face</a>{% endif %}
+            {% if pub.code_soon %}<span>Code coming soon</span>{% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+      {% if page.ongoing %}<p class="ongoing">{{ page.ongoing }}</p>{% endif %}
+    </section>
+    <section class="section experience" id="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience</h2>
+      <div class="timeline" id="-educations">
+        <h3>Education</h3>
+        <div>
+          {% for edu in page.education %}
+          <div class="item">
+            <h4>{{ edu.school }}</h4><span>{{ edu.dates }}</span>
+            <p>{{ edu.degree }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="timeline" id="-internships">
+        <h3>Internships</h3>
+        <div>
+          {% for job in page.internships %}
+          <div class="item">
+            <h4><a href="{{ job.url }}">{{ job.lab }}</a></h4><span>{{ job.dates }}</span>
+            <p>{% if job.group %}{{ job.group }} · {% endif %}Working with <a href="{{ job.person }}">{{ job.mentor }}</a></p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div>
+        <h2 id="contact-title">Contact</h2>
+        <p>I’m happy to discuss research collaborations and internship opportunities.</p>
+        <a href="mailto:{{ site.author.email }}"><svg><use href="/assets/icons.svg#mail"/></svg>{{ site.author.email }}</a>
+      </div>
+      <a class="wechat" href="/images/20261118-230206.jpg" id="wechat" aria-label="Enlarge WeChat QR code">
+        <span id="-Wechat">WeChat <svg><use href="/assets/icons.svg#expand"/></svg></span>
+        <span class="qr"><img loading="lazy" src="/images/20261118-230206.jpg" width="924" height="1348" alt="WeChat QR code"></span>
+      </a>
+    </section>
+  </main>
+  <footer class="wrap"><span>© {{ site.time | date: '%Y' }} {{ site.author.name }}</span><a href="#about-me">Back to top <svg><use href="/assets/icons.svg#up"/></svg></a></footer>
+  <dialog id="preview" aria-labelledby="caption">
+    <div class="preview-bar"><h3 id="caption"></h3><button type="button" class="tool" aria-label="Close preview"><svg><use href="/assets/icons.svg#close"/></svg></button></div>
+    <img alt="">
+  </dialog>
+  {% if site.google_analytics_id %}{% include analytics.html %}{% endif %}
+</body>
+</html>

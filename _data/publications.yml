@@ -1,0 +1,99 @@
+# Display order. The title opens the project when title_link is set.
+
+- id: parts-to-sim
+  venue: "ICLR 2027"
+  topics: ["3D Generation", "Embodied AI"]
+  title: "From Parts to Sim: Bottom-Up Autoregressive Generation of Sim-Ready 3D Assets"
+  authors: "Xinyu Lian*, Jian Mao*, Wanshui Gan*, Jinghao Yan, Kaixu Chen, Manwen Liao, Weipeng Zhong, Qiao Yu, Yunsong Zhou, Jiafei Cao, Chunhua Shen, Guang Chen, Bo Dai, Zhaoyang Lyu"
+  image: "images/simready.png"
+  summary: "Our model generates 3D objects with movable parts, joint dynamics and physical properties for simulation."
+  title_link: "/parts-to-sim/"
+  paper: "https://arxiv.org/abs/2612.39800"
+  project: "/parts-to-sim/"
+  bibtex: "/parts-to-sim/#bibtex"
+  code_soon: true
+
+- id: partground
+  venue: "ICLR 2027"
+  topics: ["3D Generation"]
+  title: "PartGround: Benchmarking, Analyzing, and Improving VLM-Based 3D Generation"
+  authors: "Peizhou Cao, Xinyu Lian, Weixin Li"
+  image: "images/part_ground.png"
+  summary: "PartGround tests how well vision-language models understand and generate individual parts of 3D objects."
+  paper: "https://arxiv.org/abs/2612.33941"
+  code_soon: true
+
+- id: megaparts
+  venue: "SIGGRAPH Asia 2026"
+  topics: ["3D Generation"]
+  title: "MegaParts: Scaling Part-Aware 3D Object Generation to 300 Parts via Token-Efficient Autoregressive Modeling"
+  authors: "Manwen Liao*, Xinyu Lian*, Jian Mao*, Kaixu Chen, Li Luo, Jinghao Yan, Wanshui Gan, Qiao Yu, Weitian Zhang, Chunhua Shen, Guang Chen, Bo Dai, Xudong Xu, Zhaoyang Lyu"
+  image: "images/megaparts.png"
+  summary: "MegaParts generates 3D objects with up to 300 individually modeled parts."
+  paper: "https://arxiv.org/abs/2608.14783"
+  code_soon: true
+
+- id: discomesh
+  venue: "arXiv"
+  topics: ["3D Generation"]
+  title: "DisCoMesh: Efficient and Flexible Artist Mesh Generation via Sparse Computation powered Discrete Diffusion"
+  authors: "Kaixu Chen, Xinyu Lian, Weipeng Zhong, Li Luo, Bo Dai, Feng Zhao, Zhaoyang Lyu"
+  image: "images/discomesh.webp"
+  summary: "DisCoMesh generates mesh parts in parallel and lets artists regenerate one part while preserving the rest."
+  paper: "https://arxiv.org/abs/2612.42270"
+  project: "https://moondok.github.io/research/projects/DisCoMesh/"
+  code: "https://github.com/Moondok/DisCoMesh"
+
+- id: spatial-coding
+  venue: "arXiv"
+  topics: ["3D Generation", "Embodied AI"]
+  title: "Spatial Coding First Exam: Evaluating Native Spatial Coding of VLMs in Metric Space"
+  authors: "Wanshui Gan*, Jinghao Yan*, Kaixu Chen*, Xinyu Lian*, Qiao Yu*, Junjie Liu, Jinlong Jiang, Yingxiang Xu, Xueyuan Wei, Yixuan Yang, Xudong Xu, Peizhou Cao, Tao Lu, Linna Yin, Zhaoyang Lyu, Tianfan Xue, Bin Zhao, Chunhua Shen, Weinan Zhang"
+  image: "images/spatial-coding-first-exam.webp"
+  summary: "Can vision-language models turn a single image into an executable 3D scene at real-world scale?"
+  paper: "https://arxiv.org/abs/2612.39846"
+  project: "https://ganwanshui.github.io/Spatial-Coding-First-Exam/"
+  code: "https://github.com/GANWANSHUI/Spatial-Coding-First-Exam"
+  hugging_face: "https://huggingface.co/papers/2612.39846"
+  note: "* Core contributor"
+
+- id: echo-roboworld
+  venue: "arXiv"
+  topics: ["World Models", "Embodied AI"]
+  title: "Action-Conditioned Video World Model as a Generalist Robotic Data Platform"
+  authors: "Weiyang Jin, Haoyu Wu, Songchun Zhang, Jun-hao Zhuang, Yaowei Li, Zihan Su, Yuming Li, Haoran Li, Xinyu Lian, Xiaoxiao Ma, Sihan Xu, Shuai Liu, Haoyang Huang, Zeyue Xue, Nan Duan, Xihui Liu"
+  image: "images/echo-roboworld.png"
+  summary: "Echo-RoboWorld pairs generated robot videos with the original action commands for policy training."
+  paper: "https://arxiv.org/abs/2612.18985"
+  project: "https://waynejin0918.github.io/echo-roboworld-page/"
+  code: "https://github.com/WayneJin0918/Echo-RoboWorld"
+
+- id: wet-op
+  venue: "arXiv"
+  topics: ["Embodied AI"]
+  title: "Beyond Motion Execution: Benchmarking Embodied Agents on Wet-Lab Operations and Procedures"
+  authors: "Xing Gao*, Jiantong Chen*, Zihou Zhu*, Yude Zou*, Xinyu Li*, Yifei Yao, Shuai Wang, Zhaoyang Lyu, Jiafei Cao, Jianming Ma, Guanbo Jiao, Yukai Wang, Jian Mao, Kaixu Chen, Xinyu Lian, Shengxin Zhang, Dong Wang, Dongzhan Zhou, Ning Gao, Haoxiang Ma, Ningyu Yan, Bin Zhao, Weinan Zhang, Chunhua Shen"
+  image: "images/wet-op-bench.png"
+  summary: "WET-OP Bench evaluates the outcomes of 20 simulated lab tasks performed by dual-arm robots."
+  paper: "https://arxiv.org/html/2612.05836"
+  project: "https://sage-physicalai.github.io/Wet-OP-Bench-doc/"
+
+- id: meshcoder
+  venue: "NeurIPS 2025"
+  topics: ["3D Generation"]
+  title: "MeshCoder: LLM-Powered Structured Mesh Code Generation from Point Clouds"
+  authors: "Bingquan Dai*, Li Ray Luo*, Qihong Tang, Jie Wang, Xinyu Lian, Hao Xu, Minghan Qin, Xudong Xu, Bo Dai, Haoqian Wang, Zhaoyang Lyu, Jiangmiao Pang"
+  image: "images/meshcoder.jpg"
+  summary: "MeshCoder turns point clouds into editable programs that describe 3D meshes."
+  paper: "https://arxiv.org/abs/2508.14879"
+  code: "https://github.com/InternRobotics/MeshCoder"
+
+- id: infinite-mobility
+  venue: "arXiv"
+  topics: ["3D Generation", "Embodied AI"]
+  title: "Infinite Mobility: Scalable High-Fidelity Synthesis of Articulated Objects via Procedural Generation"
+  authors: "Xinyu Lian, Zichao Yu, Ruiming Liang, Yitong Wang, Li Ray Luo, Kaixu Chen, Yuanzhen Zhou, Qihong Tang, Xudong Xu, Zhaoyang Lyu, Bo Dai, Jiangmiao Pang"
+  image: "images/im.png"
+  summary: "Procedural generation of articulated objects with movable parts."
+  paper: "https://arxiv.org/abs/2503.13424"
+  code: "https://github.com/InternRobotics/Infinite-Mobility"
