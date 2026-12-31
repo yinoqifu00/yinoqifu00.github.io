@@ -9,21 +9,21 @@
   <meta property="og:title" content="{{ site.author.name }} · Fudan University">
   <meta property="og:description" content="{{ page.description | escape }}">
   <meta property="og:image" content="{{ site.url }}/{{ site.author.avatar }}">
-  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg?v=xl1">
   <link rel="preload" href="/parts-to-sim/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/profile.css?v=pick1">
+  <link rel="stylesheet" href="/assets/css/profile.css?v=assembly1">
   <script>
     document.documentElement.classList.add('js');
     try { document.documentElement.dataset.theme = localStorage.getItem('profile-theme') || 'light'; } catch {}
   </script>
   <script src="/assets/js/profile.js" defer></script>
-  <script src="/assets/js/arm.js?v=pick1" defer></script>
+  <script src="/assets/js/arm.js?v=assembly1" defer></script>
 </head>
 <body>
   <a class="skip" href="#-publications">Skip to publications</a>
   <header class="bar">
     <div class="wrap nav-row">
-      <a href="#about-me" class="brand"><img src="/assets/mark.svg" width="29" height="30" alt="">{{ site.author.name }}</a>
+      <a href="#about-me" class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><path d="M5 3h7.5l4.6 8.2L25 3h8L20.2 16.2 27.4 29h-7.6l-4.6-8.3L7.6 29H0l12.1-13.3z"/><path d="M35.2 3h6.4l-8.2 20.4H44L41.7 29H30l-2.6-4.9z"/></svg>{{ site.author.name }}</a>
       <nav id="navigation" aria-label="Primary">
         <a href="#about-me" aria-current="location">About</a>
         <a href="#-news">News</a>
@@ -59,18 +59,20 @@
         </div>
       </div>
       <div class="art">
-        <img class="arm-poster" src="/images/arm-poster.webp" alt="Robotic arm grasping a blue cube" width="962" height="718">
-        <canvas id="arm" width="460" height="380" tabindex="0" role="img" aria-label="A robot moves a blue cube between two targets. Drag or use arrow keys to rotate. Home resets the view. Space pauses or resumes."></canvas>
+        <img class="arm-poster" src="/images/arm-poster.webp?v=assembly1" alt="Articulated robotic arm with a two-finger gripper" width="962" height="696">
+        <canvas id="arm" width="480" height="340" tabindex="0" role="button" aria-label="Explode robotic arm" aria-describedby="arm-help"></canvas>
+        <span class="grip-target" aria-hidden="true" hidden></span>
+        <span id="arm-help" class="sr">Drag the gripper to move the arm or drag elsewhere to rotate. Use arrow keys to rotate, Shift and arrow keys to move the gripper, G to grip or release, Space to toggle assembly and Home to reset.</span>
+        <button class="arm-reset" type="button" aria-label="Reset view and pose" title="Reset view and pose" hidden>
+          <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.3 7"/></svg>
+        </button>
         <div class="arm-tools">
-          <span aria-hidden="true"><svg><use href="/assets/icons.svg#rotate"/></svg>Drag to rotate</span>
-          <button type="button" class="scan" aria-pressed="false" aria-label="Point cloud">
-            <svg viewBox="0 0 16 16" stroke-width="2.7"><path d="M3 3h.01M8 3h.01M13 3h.01M3 8h.01M8 8h.01M13 8h.01M3 13h.01M8 13h.01M13 13h.01"/></svg>
-            Point cloud
-          </button>
-          <button type="button" class="playback" aria-label="Pause animation" data-playing="true">
-            <svg viewBox="0 0 20 20" stroke-width="3"><path d="M7 5v10m6-10v10"/></svg>
-            <svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>
-          </button>
+          <span class="arm-hint" aria-hidden="true">Drag to rotate · Move the gripper</span>
+          <div class="arm-rail">
+            <button type="button" data-level="0">Assemble</button>
+            <input aria-label="Exploded view" type="range" min="0" max="100" step="1" value="0">
+            <button type="button" data-level="1">Explode</button>
+          </div>
         </div>
       </div>
     </section>

@@ -1,10 +1,11 @@
-// Articulated pick-and-place study. All mesh and scan samples are generated locally.
+// Interactive assembly. The arm, its joints and its materials are built locally.
 (() => {
   'use strict';
   const canvas = document.querySelector('#arm');
   const stage = canvas.parentElement;
-  const pause = stage.querySelector('.playback');
-  const scan = stage.querySelector('.scan');
+  const rail=stage.querySelector('input');
+  const hint=stage.querySelector('.arm-hint');
+  const reset=stage.querySelector('.arm-reset');
   const gl = canvas.getContext('webgl2', { alpha:true, antialias:true, premultipliedAlpha:false });
   if (!gl) return;
 
@@ -26,34 +27,28 @@
     return frame(a,cross(y,z),y,z);
   };
 
-  const WHITE=0, BLACK=1, METAL=2, BLUE=3, LED=4, GUN=5, GLASS=6, HOSE=8, AMBER=9;
-  const BASE=0, WAIST=1, UPPER=2, FORE=3, WRIST=4, HAND=5, LEFT=6, RIGHT=7, CUBE=8;
-  const vertices=[], indices=[], samples=[];
-  let bone=BASE, seed=4242;
-  const rand=()=>(seed=seed*16807%2147483647)/2147483647;
-  // The scan samples use the exact same local surfaces and joint transforms as the shell.
-  function skin(rows,mat) {
-    const stride=rows[0].length;
-    const start=vertices.length/8;
-    for(const row of rows) for(const [p,n] of row) vertices.push(...p,...n,mat,bone);
-    for(let i=1;i<rows.length;i++) for(let j=0;j<stride;j++){
-      const a=start+(i-1)*stride+j, b=start+(i-1)*stride+(j+1)%stride;
-      indices.push(a,b,b+stride,a,b+stride,a+stride);
-      if(mat===LED || bone===CUBE)continue;
-      const [p,n]=rows[i-1][j], [q]=rows[i-1][(j+1)%stride];
-      const [r,m]=rows[i][j], [s]=rows[i][(j+1)%stride];
-      const area=(len(cross(sub(q,p),sub(r,p)))+len(cross(sub(q,s),sub(r,s))))*.5;
-      const count=Math.floor(area*720+rand());
-      for(let k=0;k<count;k++){
-        const v=clamp((k+rand())/count), u=rand();
-        const point=lerp(lerp(p,q,u),lerp(r,s,u),v);
-        samples.push(...point,...unit(lerp(n,m,v)),mat,bone);
-      }
+  const IVORY=0, RUBBER=1, STEEL=2, ORANGE=3, CARBON=4, TITANIUM=5, COPPER=6;
+  const BASE=0, WAIST=1, ARM=2, ELBOW=3, LINK=4, WRIST=5, HAND=6, LEFT=7, RIGHT=8;
+  const vertices=[],indices=[];
+  // Rigid parts carry a local extraction axis and a window along the assembly timeline.
+  let bone=BASE, slide=[0,0,0,0,1];
+  function piece(joint,offset=O,begin=0,end=1){
+    bone=joint; slide=[...offset,begin,end];
+  }
+  function skin(rows,mat){
+    const stride=rows[0].length,start=vertices.length/13;
+    for(const row of rows) for(const [p,n] of row)vertices.push(...p,...n,mat,bone,...slide);
+    for(let i=1;i<rows.length;i++)for(let j=0;j<stride;j++){
+      const a=start+(i-1)*stride+j,b=start+(i-1)*stride+(j+1)%stride;
+      // A collapsed end ring needs only one triangle per sector.
+      if(rows[i-1][j][0]!==rows[i-1][(j+1)%stride][0])indices.push(a,b,b+stride);
+      if(rows[i][j][0]!==rows[i][(j+1)%stride][0])indices.push(a,b+stride,a+stride);
     }
   }
   // Each pair of adjacent rings defines a machined surface or bevel.
   function lathe(p,axis,profile,mat,steps=36) {
     const u=unit(cross(Math.abs(axis[2])>.98 ? Y : Z,axis)), v=cross(axis,u);
+    steps=Math.min(steps,Math.max(8,Math.ceil(21*Math.sqrt(Math.max(...profile.map(pair=>pair[1]))))*2));
     const ring=Array.from({length:steps},(_,i)=>{
       const t=TAU*i/steps;
       return add(mul(u,Math.cos(t)),v,Math.sin(t));
@@ -61,9 +56,10 @@
     for(let j=1;j<profile.length;j++){
       const [a,r]=profile[j-1],[b,s]=profile[j];
       if(a===b&&r===s)continue;
-      skin([[a,r],[b,s]].map(([h,d])=>ring.map(e=>[
-        add(add(p,axis,h),e,d), unit(add(mul(e,b-a),axis,r-s))
-      ])),mat);
+      skin([[a,r],[b,s]].map(([h,d])=>{
+        const center=add(p,axis,h);
+        return ring.map(e=>[d?add(center,e,d):center,unit(add(mul(e,b-a),axis,r-s))]);
+      }),mat);
     }
   }
   function disc(p,axis,r,width,mat,bevel=.008,steps=36){
@@ -79,7 +75,7 @@
         const a=(i===0||i===3?1:-1)*(w-r), b=(i<2?1:-1)*(d-r);
         result.push([add(pos,[a+r*x,h,b+r*z]),[x,0,z]]);
       }
-      return result;
+      return result.reverse();
     });
     for(let i=1;i<contours.length;i++){
       const a=contours[i-1],b=contours[i];
@@ -111,136 +107,177 @@
       const f=unit(sub(curve[Math.min(i+1,curve.length-1)],curve[Math.max(i-1,0)]));
       const x=unit(cross(f,up));up=cross(x,f);
       return Array.from({length:10},(_,j)=>{
-        const t=j*TAU/10,n=add(mul(x,Math.cos(t)),up,Math.sin(t));
+        const t=-j*TAU/10,n=add(mul(x,Math.cos(t)),up,Math.sin(t));
         return [add(p,n,r),n];
       });
     }),mat);
   }
 
-  const upperLength=2.32, foreLength=2.78, drop=1.50, half=.338;
-  function bearing(radius,capColor=WHITE){
-    const r=radius;
-    const ring=(side,offset,rad,w,mat)=>disc([0,0,side*offset*r],Z,rad*r,w*r,mat,.012,44);
-    disc(O,Z,r,1.20*r,capColor,.055,52);
-    for(const side of [-1,1]){
-      ring(side,.59,.91,.16,BLACK);
-      ring(side,.69,.85,.09,METAL);
-      ring(side,.78,.79,.16,BLUE);
-      ring(side,.868,.676,.048,LED);
-      ring(side,.90,.62,.084,BLACK);
-      ring(side,.955,.445,.054,GUN);
-      ring(side,.992,.26,.044,METAL);
-      ring(side,1.02,.178,.046,BLACK);
-      ring(side,1.053,.092,.035,LED);
-      for(let k=0;k<6;k++){
-        const t=(k+.5)*TAU/6;
-        disc([r*.536*Math.cos(t),r*.536*Math.sin(t),side*r*.95],Z,r*.043,r*.04,METAL,.002,7);
+  function bolts(center,axis,r,n,size,mat=STEEL){
+    const a=X,b=cross(axis,a);
+    for(let i=0;i<n;i++){
+      const t=TAU*(i+.5)/n;
+      const p=add(add(center,a,r*Math.cos(t)),b,r*Math.sin(t));
+      disc(p,axis,size,.021,mat,.004,12);
+      disc(add(p,axis,.011),axis,size*.56,.004,RUBBER,0,6);
+    }
+  }
+  const upperLength=2.48,foreLength=3.06;
+  // Concentric motor core, stator, reduction gear housing, and end plates.
+  function motor(j,r,begin){
+    const at=(z,d,w,mat,b=.018)=>disc([0,0,z*r],Z,d*r,w*r,mat,b*r,56);
+    piece(j);
+    at(0,.94,1.17,CARBON,.09);
+    at(0,1.01,.92,IVORY,.08);
+    for(const s of [-1,1]){
+      const extract=(dist,start)=>piece(j,[0,0,dist*s*r],begin+start,begin+start+.39);
+      at(s*.48,.996,.044,STEEL);
+      at(s*.56,.95,.14,RUBBER,.04);
+      at(s*.65,.69,.14,COPPER);
+      at(s*.73,.59,.08,TITANIUM);
+      at(s*.79,.38,.16,STEEL);
+      at(s*.87,.25,.025,CARBON);
+      extract(.78,.12);
+      lathe(O,mul(Z,s),[[.627,.69],[.627,.88],[.65,.92],[.71,.92],[.735,.90],[.735,.69],[.627,.69]].map(a=>a.map(q=>q*r)),STEEL,48);
+      extract(1.62,.06);
+      at(s*.805,.87,.17,CARBON,.035);
+      at(s*.906,.795,.065,TITANIUM);
+      at(s*.948,.49,.056,COPPER);
+      at(s*.982,.32,.026,STEEL);
+      at(s*1.002,.22,.018,RUBBER);
+      at(s*.942,.72,.025,RUBBER);
+      bolts([0,0,s*.951*r],mul(Z,s),.61*r,8,.052*r);
+      extract(2.54,0);
+      at(s*1.024,.508,.126,STEEL,.055);
+      at(s*1.089,.465,.02,IVORY);
+      at(s*1.107,.24,.028,TITANIUM);
+      at(s*1.121,.185,.023,CARBON);
+      at(s*1.134,.074,.014,STEEL);
+      piece(j);
+    }
+  }
+  function link(j,L,w,b,begin){
+    const section=(h,r)=>[h,r,r*.76,r*.70];
+    const start=w*.93, end=L-b*1.06;
+    piece(j);
+    casing(O,[[start-.09,0,0,0],section(start-.09,w*.81),section(start+.24,w*.93),section(end-.16,b*.91),section(end+.16,b*.75),[end+.16,0,0,0]],CARBON,6);
+    // Cast shell around a tapered spine, with grooves and removable service covers.
+    piece(j,[0,.05,0],begin,begin+.37);
+    const seam=end-.55,k=mix(w,b,(seam-start-.17)/(end-start-.38));
+    casing(O,[[start,0,0,0],section(start,w*.91),section(start+.045,w),section(start+.17,w),
+      section(seam-.024,k),section(seam-.01,k*.96),[seam-.01,0,0,0]],IVORY,9);
+    casing(O,[section(seam-.012,k*.957),section(seam+.013,k*.957)],RUBBER,9);
+    casing(O,[[seam+.01,0,0,0],section(seam+.01,k*.96),section(seam+.029,k),
+      section(end-.21,b),section(end-.055,b*.97),section(end,b*.88),[end,0,0,0]],IVORY,9);
+    for(const s of [-1,1]){
+      const z=s*w*.748;
+      piece(j,[0,0,s*.83],begin,begin+.39);
+      box([0,start+.155,z],w*.85,.171,.042,CARBON,.011,.02);
+      for(let i=-1;i<=1;i++)box([i*w*.20,start+.155,z+s*.024],.041,.096,.009,i<0?ORANGE:TITANIUM,.004);
+      piece(j,[0,0,s*.64],begin+.05,begin+.48);
+      box([0,end-.21,s*b*.767],b*1.00,.31,.067,TITANIUM,.018,.026);
+      for(let i=0;i<5;i++)box([0,end-.314+i*.051,s*(b*.767+.035)],b*.84,.028,.008,RUBBER,.003);
+    }
+    // Exposed guide rails and captive fittings.
+    for(const s of [-1,1]){
+      const z=s*w*.393;
+      piece(j,[-.48,0,s*.32],begin+.08,begin+.50);
+      const x=-w*.80;
+      disc([x,(start+end)*.5,z],Y,.057,end-start+.09,STEEL,.004,20);
+      for(const h of [start+.06,end-.04]){
+        box([x+.074,h,z],.36,.18,.20,CARBON,.019,.052);
+        disc([x,h,z],Y,.089,.205,TITANIUM,.009,20);
       }
     }
-  }
-  function chassis(l,fat,slim,offset){
-    const f=fat,s=slim;
-    const section=(y,r)=>[y,r,r*.755,r*.57];
-    casing(O,[section(.06,f*.90),section(f*.90,f),section(f*1.4,f*.95),section(l-s*1.35,s),
-      section(l-s*.70,s),section(l-.04,s*.78)],WHITE,7);
-    for(const side of [-1,1]){
-      box([0,f*1.07,side*(f*.747)],f*1.15,.115,.035,BLACK,.008);
-      box([0,f*1.07,side*(f*.747+.018)],f*.78,.042,.018,LED,.006);
-    }
-    casing(O,[section(l*.67,s*1.17),section(l*.71,s*1.15)],GUN);
-    casing(O,[section(l*.71,s*1.15),section(l*.73,s*1.12)],METAL);
-    for(const sign of [-1,1]){
-      const z=sign*s*.79;
-      for(let i=0;i<4;i++) box([0,l*.78+i*.070,z],s*.96,.032,.018,GUN,.003);
-    }
-    // Flexible service lines on the back of each housing.
-    for(const side of [-1,1]){
-      const z=side*.104;
-      hose([[f*.77,f*1.24,z],[f*2.07,f*1.50,z],[s*1.54,l-s*.71,z],[s*.31,l-s*.53,z]],
-        offset? .043:.052,side===1?HOSE:BLUE);
+    // Cable loom with ferrules, routed along the outside of the links.
+    for(const [z,r,mat] of [[-.104,.060,RUBBER],[.016,.037,ORANGE],[.125,.061,RUBBER]]){
+      piece(j,[.70,0,z*1.62],begin,begin+.47);
+      const a=start+.23,bh=end-.16;
+      hose([[w*.80,a,z],[w+.52,a+.07,z],[b+.54,bh-.1,z],[b*.84,bh,z]],r,mat);
+      for(const [x,y] of [[w,a],[b,bh]])disc([x,y,z],X,r*1.29,.15,TITANIUM,.012,18);
     }
   }
-  // Anchored turntable and geared base.
-  bone=BASE;
-  disc([0,.06,0],Y,.835,.12,BLACK,.03,64);
-  disc([0,.139,0],Y,.80,.075,METAL,.015,64);
-  lathe(O,Y,[[.16,.70],[.205,.70],[.38,.60],[.42,.55],[.42,0]],WHITE,64);
-  disc([0,.419,0],Y,.558,.14,BLACK,.025,56);
-  disc([0,.459,0],Y,.567,.034,LED,.005,56);
-  for(let i=0;i<12;i++){
-    const t=TAU*i/12;
-    disc([.747*Math.cos(t),.188,.747*Math.sin(t)],Y,.037,.045,GUN,.008,6);
-  }
-  bone=WAIST;
-  disc([0,-.461,0],Y,.555,.142,BLUE,.024,56);
-  lathe(O,Y,[[-.408,.53],[-.323,.525],[-.22,.46],[0,.435],[.1,0]],WHITE,48);
-  bone=UPPER;
-  chassis(upperLength,.431,.347,0);
-  bearing(.524);
-  bone=FORE;
-  chassis(foreLength,.385,.284,1);
-  bearing(.46);
-  bone=WRIST;
-  disc([0,-.287,0],Y,.295,.33,WHITE,.042);
-  disc([0,-.457,0],Y,.279,.081,BLUE);
-  disc([0,-.532,0],Y,.236,.115,BLACK);
-  disc([0,-.59,0],Y,.235,.04,LED);
-  bearing(.343);
-  bone=HAND;
-  disc([0,-.669,0],Y,.242,.11,METAL);
-  box([0,-.799,0],.955,.225,.428,GUN,.046,.055);
-  box([0,-.814,0],.73,.162,.455,WHITE,.017);
+
+  piece(BASE);
+  disc([0,.057,0],Y,.911,.114,RUBBER,.026,72);
+  disc([0,.139,0],Y,.935,.106,TITANIUM,.020,72);
+  disc([0,.195,0],Y,.914,.031,STEEL,.006,72);
+  bolts([0,.218,0],Y,.807,10,.05,CARBON);
+  disc([0,.257,0],Y,.685,.12,CARBON,.025,64);
+  piece(BASE,[0,.28,0],.69,.99);
+  lathe(O,Y,[[.278,0],[.278,.722],[.307,.732],[.53,.629],[.555,.592],[.555,0]],IVORY,72);
+  piece(BASE,[0,.53,0],.63,.95);
+  disc([0,.567,0],Y,.607,.084,STEEL,.009,64);
+  disc([0,.629,0],Y,.598,.094,RUBBER,.01,64);
+  disc([0,.66,0],Y,.606,.027,ORANGE,.005,64);
+  piece(WAIST);
+  disc([0,-.459,0],Y,.592,.153,TITANIUM,.032,64);
+  lathe(O,Y,[[-.416,0],[-.416,.563],[-.365,.563],[-.136,.45],[.07,.437],[.1,0]],IVORY,60);
+  motor(WAIST,.552,.44);
+  link(ARM,upperLength,.442,.382,.35);
+  motor(ELBOW,.479,.26);
+  link(LINK,foreLength,.402,.306,.19);
+  motor(WRIST,.346,.09);
+  piece(WRIST);
+  disc([0,-.32,0],Y,.309,.322,IVORY,.040);
+  disc([0,-.47,0],Y,.295,.11,CARBON);
+  piece(WRIST,[0,-.21,0],.105,.51);
+  disc([0,-.541,0],Y,.274,.06,STEEL);
+  disc([0,-.572,0],Y,.273,.032,ORANGE);
+  disc([0,-.624,0],Y,.246,.075,CARBON);
+  piece(HAND);
+  disc([0,-.697,0],Y,.272,.09,TITANIUM);
+  box([0,-.847,0],.904,.266,.425,CARBON,.033,.063);
+  box([0,-.951,0],.936,.075,.463,STEEL,.012);
   for(const s of [-1,1]){
-    box([0,-.815,s*.232],.326,.067,.022,BLACK,.008);
-    for(let k=-1;k<=1;k++) box([k*.081,-.815,s*.246],.051,.034,.018,k===1?AMBER:LED,.004);
+    piece(HAND,[0,0,s*.62],.04,.42);
+    box([0,-.829,s*.221],.777,.186,.04,TITANIUM,.012);
+    for(const d of [-1,1])disc([d*.315,-.832,s*.246],Z,.035,.016,STEEL,.005,10);
+    box([0,-.83,s*.246],.28,.069,.015,RUBBER,.004);
+    box([-.076,-.83,s*.256],.069,.037,.005,ORANGE,.002);
+    piece(s<0?LEFT:RIGHT);
+    box([0,-1.036,0],.246,.122,.331,TITANIUM,.012);
+    box([s*.044,-1.204,0],.145,.348,.26,CARBON,.018);
+    box([0,-1.38,0],.219,.127,.216,CARBON,.018);
+    box([-s*.058,-1.502,0],.106,.301,.213,TITANIUM,.013);
+    box([-s*.129,-1.536,0],.051,.247,.216,RUBBER,.009);
+    for(const d of [-1,1]){
+      disc([s*.045,-1.174,d*.134],Z,.052,.022,STEEL,.005,24);
+      disc([s*.045,-1.174,d*.150],Z,.028,.014,RUBBER,.003,6);
+      disc([0,-1.38,d*.105],Z,.03,.019,STEEL,.005,12);
+    }
   }
-  for(const side of [-1,1]){
-    bone=side<0?LEFT:RIGHT;
-    box([side*.066,-.95,0],.221,.166,.315,METAL,.025);
-    box([side*.094,-1.248,0],.116,.532,.258,BLACK,.022);
-    box([side*.134,-1.193,0],.084,.308,.284,WHITE,.018);
-    box([side*.043,-1.501,0],.086,.302,.276,HOSE,.011);
-    for(const sign of [-1,1])disc([side*.106,-1.14,sign*.146],Z,.043,.024,BLUE,.005,16);
-  }
-  bone=CUBE;
-  box(O,half*2,half*2,half*2,GLASS,.039,.055);
+  const base=[1.63,0,0],pivot=add(base,Y,1.16);
+  const rest=[-2.15,2.48,0],up=unit([.26,1,0]),side=cross(up,Z);
+  const phase=(v,a,b)=>ease((v-a)/(b-a));
 
-  const base=[1.27,0,0], shoulder=add(base,Y,1.028);
-  const A=[-1.79,half+.006,.70], B=[-.98,half+.006,-.97];
-  const blockX=unit([1,0,.018]),blockZ=cross(blockX,Y);
-  // A full round trip has two transfers. Only the fingers touch the block.
-  const period=6.15;
-  function pose(clock){
-    const pass=Math.floor(clock/period),t=clock%period;
-    const from=pass%2?B:A, to=pass%2?A:B;
-    const step=(a,b)=>ease((t-a)/(b-a));
-    const carry=step(1.85,3.95);
-    const rise=step(1.03,2.34)-step(3.44,4.73);
-    const cube=add(lerp(from,to,carry),Y,rise*1.18);
-    cube[2]+=Math.sin(carry*Math.PI)*.30;
-    const open=1-step(.68,1.03)+step(4.74,5.10);
-    const lift=1-step(0,.71)+step(5.1,6.15);
-    const wrist=add(cube,Y,drop+.61*lift);
-    // Solve the two rigid links in the rotating shoulder plane.
-    const target=sub(wrist,shoulder);
-    const direction=unit(target);
-    const side=unit([-target[0],0,-target[2]]), normal=cross(side,Y);
-    const d=len(target);
-    const along=(upperLength**2-foreLength**2+d*d)/(2*d);
-    const height=Math.sqrt(Math.max(0,upperLength**2-along**2));
-    const elbow=add(add(shoulder,direction,along),cross(direction,normal),height);
-    const gap=half+open*.153;
+  // Two-link planar IK. The tool keeps a constant pitch as the elbow bends.
+  function pose(goal,t,grasp=0){
+    const target=sub(goal,pivot),dir=unit(target),distance=len(target);
+    const along=(upperLength**2-foreLength**2+distance**2)/(2*distance);
+    const lift=Math.sqrt(Math.max(0,upperLength**2-along**2));
+    const hinge=add(add(pivot,dir,along),cross(dir,Z),lift);
+    const y1=unit(sub(hinge,pivot)),y2=unit(sub(goal,hinge));
+    // The base, then the upper arm, then the tool seat in sequence.
+    const shoulder=add(pivot,Y,.97*phase(t,.56,1));
+    const arm=add(shoulder,y1,.36*phase(t,.47,.95));
+    const elbow=add(arm,y1,upperLength+.38*phase(t,.40,.87));
+    const link=add(elbow,X,-1.02*phase(t,.25,.80));
+    const wrist=add(add(link,y2,foreLength),X,-1.12*phase(t,.14,.68));
+    // Lift the tool before the flange and fingers separate.
+    const clearance=phase(t,.015,.37)*(3.35-goal[1])*(1-phase(t,.51,.90));
+    wrist[1]+=clearance;
+    link[1]+=clearance*.47;
+    const hand=add(wrist,up,-.82*phase(t,.08,.55));
+    const gap=.337-.167*grasp+.39*phase(t,0,.43);
+    const tips=add(hand,up,-.47*phase(t,.025,.38));
     const bones=[
-      frame(base),frame(shoulder,side,Y,normal),
-      between(shoulder,elbow,normal),between(elbow,wrist,normal),
-      frame(wrist,side,Y,normal),frame(wrist,blockX,Y,blockZ),
-      frame(add(wrist,blockX,-gap),blockX,Y,blockZ),
-      frame(add(wrist,blockX,gap),blockX,Y,blockZ),frame(cube,blockX,Y,blockZ)
+      frame(base),frame(shoulder),between(arm,add(arm,y1),Z),frame(elbow),
+      between(link,add(link,y2),Z),frame(wrist,side,up,Z),frame(hand,side,up,Z),
+      frame(add(tips,side,-gap),side,up,Z),frame(add(tips,side,gap),side,up,Z)
     ];
-    return {bones,elbow,wrist,cube,open,rise,land:step(4.7,5.68),to};
+    return {bones,shoulder,elbow,wrist,hand,tips};
   }
-
-  // One indexed draw for the rigid assembly, one depth pass for moving shadows.
   function program(vertex,fragment){
     const p=gl.createProgram();
     for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
@@ -265,28 +302,26 @@
     layout(location=1) in vec3 normal;
     layout(location=2) in float kind;
     layout(location=3) in float bone;
+    layout(location=4) in vec3 slide;
+    layout(location=5) in vec2 interval;
     uniform mat4 bones[9],projection;
-    uniform float size;
-    out vec3 world,local,N;
+    uniform float split;
+    out vec3 world,N;
     flat out int m;
     flat out int part;
     void main(){
       mat4 tr=bones[int(bone)];
-      local=pos;
-      world=(tr*vec4(pos,1.)).xyz;
+      world=(tr*vec4(pos+slide*smoothstep(interval.x,interval.y,split),1.)).xyz;
       N=mat3(tr)*normal;
       m=int(kind);
       part=int(bone);
       gl_Position=projection*vec4(world,1.);
-      gl_PointSize=size;
     }`;
   const common=`
     uniform mat4 lightSpace;
     uniform highp sampler2DShadow shadowTex;
-    uniform vec3 eye,cube;
     uniform bool dark;
-    uniform float scan;
-    const vec3 sun=normalize(vec3(-.51,1.,.55));
+    const vec3 sun=normalize(vec3(-.54,1.,.38));
     float visibility(vec3 p,float radius,float bias){
       vec3 q=(lightSpace*vec4(p,1.)).xyz*.5+.5;
       float v=0.;
@@ -295,96 +330,62 @@
       }
       return v/9.;
     }
-    float plane(vec3 p){
-      return p.y+.115*p.x+.045*p.z-mix(-.6,4.38,scan);
-    }
   `;
   const depth=program(geometry,'void main(){}');
   const shell=program(geometry,common+`
-    in vec3 world,local,N;
+    in vec3 world,N;
     flat in int m;
-    uniform vec3 elbow,wrist;
+    uniform vec3 eye,elbow,wrist,shoulder;
     flat in int part;
-    uniform bool points;
+    uniform float grip;
     out vec4 color;
-    float stripe(float d, float width){
-      return 1.-smoothstep(width,width+.013,abs(d));
+    float shade(vec3 p,float radius){
+      return exp(-5.*max(0.,length(world-p)-radius));
     }
-    // Three faces of the site mark, inset into the payload.
-    float mark(vec2 p){
-      p=abs(p);
-      return 1.-smoothstep(.173,.184,max(p.x,p.y*.866+p.x*.5));
+    float soft(float x,float w){
+      return exp(-x*x*w);
     }
-    vec3 payload(vec3 n){
-      vec3 a=abs(local);
-      vec2 p=a.z>max(a.x,a.y)?local.xy:a.y>a.x?local.xz:local.zy;
-      float d=max(abs(p.x),abs(p.y));
-      float inset=stripe(d-.259,.003);
-      vec3 blue=mix(vec3(.035,.163,.78),vec3(.04,.54,1.),.34+.5*n.y+.22*n.z+.25*p.y);
-      blue+=inset*vec3(.055,.23,.4);
-      float icon=mark(p);
-      icon*=smoothstep(.008,.022,abs(p.y-.57*abs(p.x)));
-      if(p.y<.013)icon*=smoothstep(.007,.019,abs(p.x));
-      blue=mix(blue,p.y>.57*abs(p.x)?vec3(1.):(p.x>0.?vec3(.52,.85,1.):vec3(.79,.96,1.)),icon);
-      return blue+vec3(.18,.42,.54)*smoothstep(.295,.319,d);
+    // Neutral photographic studio, with overhead diffuser, flags and long lateral strips.
+    vec3 studio(vec3 r){
+      float x=r.x,y=r.y,z=r.z;
+      float l=.14+.50*smoothstep(-.19,.57,y)+.19*y;
+      l+=.51*soft(y+.45,12.)+.20*soft(y-.04,80.);
+      l*=1.-.84*soft(y+.10,56.);
+      l+=.78*soft(x-.68,36.)*smoothstep(-.63,.5,y);
+      l+=.39*soft(x+.76,42.)*(.8+.2*z);
+      l+=.54*smoothstep(.44,.56,y)*(1.-smoothstep(.75,.82,y));
+      l*=1.-.69*soft(x-.25,56.)*(1.-smoothstep(-.45,.23,z));
+      return l*mix(vec3(.91,.96,1.05),vec3(1.04,1.01,.97),smoothstep(-.25,.29,y));
     }
     void main(){
-      float delta=plane(world);
       vec3 n=normalize(N);
-      if(points){
-        if(delta>0.||dot(n,eye)<-.04||length(gl_PointCoord-.5)>.495)discard;
-        float f=clamp(.46+.55*dot(n,sun)+.12*n.y,0.,1.);
-        vec3 a=dark?vec3(.04,.29,.72):vec3(.04,.14,.68);
-        vec3 b=dark?vec3(.57,.96,1.):vec3(.32,.77,1.);
-        color=vec4(mix(a,b,f)+vec3(.6,.91,1.)*exp(18.*delta),1.);
-        return;
-      }
-      if(m!=6&&delta<0.)discard;
-      if(dot(n,eye)<-.05)n=-n;
+      if(dot(n,eye)<0.)n=-n;
       vec3 r=reflect(-eye,n);
       float nl=dot(n,sun);
-      float vis=visibility(world,.00148,.0008+.0015*(1.-max(nl,0.)));
-      float ao=1.-.29*exp(-5.*max(0.,length(world-elbow)-.35))
-                  -.18*exp(-5.*max(0.,length(world-wrist)-.30))
-                  -.24*exp(-3.*max(0.,length(world-vec3(1.27,1.028,0.))-.50));
-      ao*=.83+.17*smoothstep(.05,.45,world.y);
-      float fres=pow(clamp(1.-dot(n,eye),0.,1.),3.);
-      float lit=.64+.17*n.y+.26*max(nl,0.)*vis+.085*max(0.,n.z)-.13*(1.-vis);
-      vec3 tint=mix(vec3(.61,.70,.90),vec3(1.),smoothstep(.37,1.,lit));
-      // Softbox reflections and a cool edge light.
-      float key=pow(max(0.,dot(r,sun)),18.);
-      float strip=smoothstep(.65,.80,r.y)*(.24+.76*smoothstep(-.32,.06,r.z));
-      float edge=pow(max(0.,dot(r,normalize(vec3(.8,.38,-.38)))),7.);
-      float reflection=.36*key*vis+.42*strip+.47*edge+.35*fres;
-      vec3 env=mix(vec3(.082,.122,.206),vec3(.77,.87,1.),smoothstep(-.12,.12,r.y));
-      env+=vec3(.47,.51,.65)*exp(-55.*(r.y+.48)*(r.y+.48));
+      float vis=visibility(world,.0014,.00045+.0009*(1.-max(nl,0.)));
+      float ao=1.-.25*shade(elbow,.38)-.24*shade(wrist,.26)-.26*shade(shoulder,.46);
+      ao*=.71+.29*smoothstep(.04,.54,world.y);
+      float fres=pow(clamp(1.-dot(n,eye),0.,1.),3.5);
+      float lit=.62+.21*n.y+.30*max(nl,0.)*vis+.06*abs(n.z)-.15*(1.-vis);
+      float fill=pow(max(0.,dot(r,normalize(vec3(.85,.31,-.53)))),9.);
+      float highlight=pow(max(0.,dot(r,sun)),14.)*vis;
+      vec3 env=studio(r)*(.63+.37*vis);
+      vec3 light=mix(vec3(.88,.93,1.),vec3(1.,.99,.965),smoothstep(.36,.9,lit));
+      vec3 diffuse=lit*light;
+      vec3 spec=.40*env+vec3(.47*highlight+.51*fill+.4*fres);
       vec3 col;
-      if(m==0)col=vec3(.96,.978,1.)*lit*tint+.27*reflection;
-      else if(m==1)col=vec3(.055,.081,.15)*lit+reflection*vec3(.22,.26,.37);
-      else if(m==2)col=env*(.75+.25*vis)+reflection*.58;
-      else if(m==3)col=vec3(.045,.315,.94)*lit*tint+reflection*vec3(.22,.48,.81);
-      else if(m==4)col=vec3(.23,.93,1.2);
-      else if(m==5)col=vec3(.16,.21,.32)*lit+env*.12+reflection*.42;
-      else if(m==6)col=payload(n)+reflection*.28;
-      else if(m==8)col=vec3(.035,.047,.082)+reflection*.22;
-      else if(m==9)col=vec3(1.,.58,.07);
-      else col=vec3(1.);
-      if(m==0&&(part==2||part==3)&&abs(local.z)>.23){
-        // Asymmetric blue inlay and three small diagonal registration marks.
-        float at=part==2?1.07:1.34;
-        float t=local.y+.42*local.x-at;
-        float mask=1.-smoothstep(.10,.116,abs(local.x));
-        if(abs(t)<.14) {
-          float slit=stripe(mod(t+.048,.096)-.048,.024);
-          col=mix(col,vec3(.018,.25,.88)*lit,slit*mask);
-        }
-        float bezel=stripe(local.y-at-.24,.008);
-        col=mix(col,vec3(.12,.21,.36),.58*bezel);
+      if(m==0){
+        col=vec3(.975,.965,.935)*diffuse+.21*spec;
       }
-      if(m!=4&&m!=6&&m!=9)col*=ao;
-      col+=vec3(.02,.16,.32)*exp(-3.9*max(0.,length(world-cube)-.31));
-      if(m!=6)col+=vec3(.06,.73,.94)*exp(-22.*abs(delta));
-      if(dark&&m!=6)col=col*.93+fres*vec3(.12,.29,.49);
+      else if(m==1)col=vec3(.074,.070,.067)*diffuse+.095*spec;
+      else if(m==2)col=env*.80+.13*diffuse+.37*spec;
+      else if(m==3)col=vec3(1.03,.362,.054)*diffuse+.15*spec;
+      else if(m==4)col=vec3(.133,.14,.149)*diffuse+.35*spec;
+      else if(m==5)col=vec3(.33,.344,.35)*diffuse+.42*spec+.12*env;
+      else col=vec3(.83,.36,.14)*(.51*diffuse+.88*env);
+      col*=ao;
+      if(dark)col+=vec3(.21,.23,.26)*fres+.065*max(n.y,0.);
+      if(part>=6)col+=grip*vec3(.15,.18,.22)*(.35+fres);
       color=vec4(col,1.);
     }`);
   const floor=program(`
@@ -399,53 +400,27 @@
     }`,common+`
     in vec3 world;
     in vec2 screen;
-    uniform vec3 target;
-    uniform vec2 stationA,stationB;
-    uniform float landing;
+    uniform vec3 base,hand,elbow;
     out vec4 color;
-    float line(float radius,float thickness){
-      return 1.-smoothstep(thickness,thickness+fwidth(radius),abs(radius));
-    }
-    float pad(vec2 p){
-      float r=length(p);
-      float ring=line(r-.58,.006);
-      float dashes=step(.35,sin(atan(p.y,p.x)*24.))*line(r-.646,.007);
-      return .56*ring+.46*dashes+.16*(1.-smoothstep(.39,.59,r));
-    }
     void main(){
-      vec2 p=world.xz;
-      float fade=1.-smoothstep(1.8,3.78,length(p));
-      vec2 g=p*2.;
-      vec2 grid=abs(fract(g-.5)-.5)/max(fwidth(g),vec2(.001));
-      float mesh=1.-smoothstep(.0,.85,min(grid.x,grid.y));
-      float pts=1.-smoothstep(.2,1.3,length(grid));
-      float radius=length(p-vec2(1.27,0.));
-      float circ=line(radius-1.,.008)+.5*line(radius-1.075,.006);
-      float shadow=1.-visibility(world,.0026,.0008);
-      float baseAO=.63*(1.-smoothstep(.57,1.18,radius));
-      float cubeAO=exp(-5.*dot(p-cube.xz,p-cube.xz))*.59/(1.+5.*(cube.y-.33));
-      float spots=pad(p-stationA)+pad(p-stationB);
-      float focus=length(p-cube.xz);
-      float proximity=smoothstep(.0,.80,1.54-cube.y);
-      float field=proximity*(.72*line(focus-.52,.018)+.42*exp(-pow(focus*1.65,2.)));
-      float pulse=line(length(p-target.xz)-.52-landing*.55,.018)*sin(landing*3.14159);
-      vec3 ink=dark?vec3(.26,.66,1.):vec3(.16,.44,.91);
-      float art=(.16*mesh+.25*pts+.36*circ+spots+.84*pulse+field)*fade;
-      float shade=clamp(shadow*.15*fade+baseAO+cubeAO,0.,1.);
-      vec3 col=mix(ink,vec3(.035,.10,.26),min(1.,shade*3.7));
-      col=mix(col,vec3(.0,.57,1.),min(1.,pulse+field*2.2));
-      float edgeFade=smoothstep(0.,.075,1.-max(abs(screen.x),abs(screen.y)));
-      color=vec4(col,min(1.,art+shade)*edgeFade);
+      vec2 p=world.xz-base.xz;
+      float r=length(p);
+      vec2 q=p-vec2(.54,-.38);
+      float contact=.52*(1.-smoothstep(.73,1.08,r))+.25*exp(-1.21*r*r);
+      float shade=contact+.109*exp(-.70*dot(q,q))+.053*exp(-.52*distance(world.xz,elbow.xz));
+      vec2 g=world.xz-hand.xz+vec2(.36,0.);
+      shade+=.132*exp(-1.19*dot(g,g))/max(1.,hand.y-1.);
+      float fade=smoothstep(.0,.15,1.-max(abs(screen.x),abs(screen.y)));
+      color=vec4(dark?vec3(.01):vec3(.105,.124,.159),min(.92,shade)*fade);
     }`);
-
   function mesh(data,elements){
     const vao=gl.createVertexArray();
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
-    for(const [index,n,start] of [[0,3,0],[1,3,3],[2,1,6],[3,1,7]]){
+    for(const [index,n,start] of [[0,3,0],[1,3,3],[2,1,6],[3,1,7],[4,3,8],[5,2,11]]){
       gl.enableVertexAttribArray(index);
-      gl.vertexAttribPointer(index,n,gl.FLOAT,false,32,start*4);
+      gl.vertexAttribPointer(index,n,gl.FLOAT,false,52,start*4);
     }
     if(elements){
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
@@ -454,9 +429,9 @@
     gl.bindVertexArray(null);
     return vao;
   }
-  const solid=mesh(vertices,indices), cloud=mesh(samples);
-  const count=indices.length, dots=samples.length/8;
-  vertices.length=indices.length=samples.length=0;
+  const solid=mesh(vertices,indices);
+  const count=indices.length;
+  vertices.length=indices.length=0;
   const resolution=768;
   const lightMap=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,lightMap);
@@ -480,134 +455,297 @@
     return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
       -dot(x,center),-dot(y,center),-dot(z,center),1];
   }
-  const lightSpace=camera(unit([-.51,1,.55]),[0,1,0],9,9);
-  const initial=-.40;
-  let yaw=initial, time=1.71, scanLevel=0, scanTo=0;
+  gl.enable(gl.CULL_FACE);
+  const lightSpace=camera(unit([-.54,1,.38]),[0,2,0],12,12);
+  const initial=.385,elevation=.275;
+  let yaw=initial,pitch=elevation,goal=rest,level=0,grasp=0,view,hot=false;
+  let lastShadow='';
   function render(){
-    const w=canvas.clientWidth, h=canvas.clientHeight;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
-    const px=Math.max(1.45,Math.min(2,window.devicePixelRatio||1));
+    const px=Math.max(1.65,Math.min(2,window.devicePixelRatio||1));
     if(canvas.width!==Math.floor(w*px)||canvas.height!==Math.floor(h*px)){
       canvas.width=w*px;canvas.height=h*px;
     }
-    const {bones,elbow,wrist,cube,land,to}=pose(time);
+    const {bones,shoulder,elbow,wrist,hand,tips}=pose(goal,level,grasp);
     const transforms=new Float32Array(bones.flat());
-    const s=Math.sin(yaw),c=Math.cos(yaw), tilt=.303;
-    const eye=unit([-s,tilt,c]),scale=Math.min(w/6.22,h/5.24);
-    const projection=camera(eye,[0,1.86+.10*Math.max(0,s),0],w/scale,h/scale);
+    const spread=phase(level,.07,.96);
+    const angle=yaw-1.035*spread,tilt=pitch+.066*spread;
+    const s=Math.sin(angle),c=Math.cos(angle);
+    const eye=[-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)];
+    const horizontal=[c,0,s],vertical=cross(eye,horizontal);
+    const center=[-.2-1.02*spread,1.98+.87*spread,0];
+    // Fit the extreme points of the housings in screen space. Keep a steady
+    // center during manipulation, shifting only when a part would leave the view.
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    const bound=(p,r,z=0)=>{
+      const u=dot(p,horizontal),v=dot(p,vertical);
+      const a=r+Math.abs(horizontal[2])*z,b=r+Math.abs(vertical[2])*z;
+      x0=Math.min(x0,u-a);x1=Math.max(x1,u+a);
+      y0=Math.min(y0,v-b);y1=Math.max(y1,v+b);
+    };
+    const track=(p,r,start)=>{
+      const f=clamp((level-start)/.39);
+      bound(p,r*.96,r*(.77+1.99*f*f*(3-2*f)));
+    };
+    track(shoulder,.552,.44);track(elbow,.479,.26);track(wrist,.346,.09);
+    const end=add(tips,up,-1.51);
+    for(const d of [-1,1])bound(add(end,side,d*(.30+.39*phase(level,0,.43))),.211);
+    for(const [j,L,beg] of [[ARM,upperLength,.35],[LINK,foreLength,.19]]){
+      const matrix=bones[j];
+      const cable=add(add(matrix.slice(12,15),matrix.slice(4,7),L*.5),matrix.slice(0,3),.77+.7*phase(level,beg,beg+.47));
+      bound(cable,.26);
+    }
+    const bottom=dot(base,vertical)-Math.sin(tilt)*.94;
+    x0=Math.min(x0,dot(base,horizontal)-.94);x1=Math.max(x1,dot(base,horizontal)+.94);
+    y0=Math.min(y0,bottom-.09);
+    const w0=5.96+3.29*spread,h0=4.86+2.13*spread;
+    const scale=Math.min(w/Math.max(w0,x1-x0+.42),h/Math.max(h0,y1-y0+.40));
+    const fit=(value,lo,hi,size)=>Math.max(hi-size/2+.19,Math.min(lo+size/2-.19,value));
+    const cx=fit(dot(center,horizontal),x0,x1,w/scale);
+    const cy=fit(dot(center,vertical),y0,y1,h/scale);
+    const focus=add(mul(horizontal,cx),vertical,cy);
+    const project=p=>[w/2+scale*(dot(horizontal,p)-cx),h/2-scale*(dot(vertical,p)-cy)];
+    view={scale,horizontal,vertical,handle:project(add(hand,up,-1.12))};
+    const projection=camera(eye,focus,w/scale,h/scale);
     const dark=document.documentElement.dataset.theme==='dark';
-    const drawSolid=()=>{
+    const drawSolid=u=>{
+      gl.uniformMatrix4fv(u.bones,false,transforms);
+      gl.uniform1f(u.split,level);
       gl.bindVertexArray(solid);
       gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
     };
-    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
-    gl.viewport(0,0,resolution,resolution);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(depth.p);
-    gl.uniformMatrix4fv(depth.u.bones,false,transforms);
-    gl.uniformMatrix4fv(depth.u.projection,false,lightSpace);
-    drawSolid();
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    const shadowKey=[...goal,level,grasp].join(',');
+    if(lastShadow!==shadowKey){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+      gl.viewport(0,0,resolution,resolution);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(depth.p);
+      gl.uniformMatrix4fv(depth.u.projection,false,lightSpace);
+      drawSolid(depth.u);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      lastShadow=shadowKey;
+    }
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     for(const {p,u} of [floor,shell]){
       gl.useProgram(p);
       gl.uniformMatrix4fv(u.projection,false,projection);
-      gl.uniformMatrix4fv(u.lightSpace,false,lightSpace);
       gl.uniform1i(u.dark,dark);
-      gl.uniform3fv(u.cube,cube);
-      gl.uniform1i(u.shadowTex,0);
+      gl.uniform3fv(u.elbow,elbow);
       if(p===floor.p){
-        gl.uniform1f(u.landing,land);
-        gl.uniform3fv(u.target,to);
-        gl.uniform2f(u.stationA,A[0],A[2]);
-        gl.uniform2f(u.stationB,B[0],B[2]);
+        gl.uniform3fv(u.hand,hand);
+        gl.uniform3fv(u.base,base);
         gl.bindVertexArray(null);
+        gl.disable(gl.CULL_FACE);
+        gl.depthMask(false);
         gl.drawArrays(gl.TRIANGLES,0,3);
+        gl.depthMask(true);
+        gl.enable(gl.CULL_FACE);
       }else{
+        gl.uniformMatrix4fv(u.lightSpace,false,lightSpace);
+        gl.uniform1i(u.shadowTex,0);
         gl.uniform3fv(u.eye,eye);
-        gl.uniform3fv(u.elbow,elbow);
+        gl.uniform3fv(u.shoulder,shoulder);
         gl.uniform3fv(u.wrist,wrist);
-        gl.uniformMatrix4fv(u.bones,false,transforms);
-        gl.uniform1f(u.scan,scanLevel);
-        gl.uniform1i(u.points,0);
-        gl.uniform1f(u.size,Math.max(1.38,scale*.032)*px);
-        drawSolid();
-        if(scanLevel>0){
-          gl.uniform1i(u.points,1);
-          gl.bindVertexArray(cloud);
-          gl.drawArrays(gl.POINTS,0,dots);
-        }
+        gl.uniform1f(u.grip,hot?1:0);
+        drawSolid(u);
       }
     }
   }
-
-  let lost=false;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let playing=!motion.matches, visible=true, last=0, pending=0, start=null;
+  const target=stage.querySelector('.grip-target');
+  const touch=matchMedia('(pointer: coarse)');
+  const normalHint=hint.textContent;
+  let lost=false,visible=true,pending=0,last=0,gesture=null,transition=null;
+  let spin=0,closed=false,gripTarget=0,intro=!motion.matches;
   function request(){
     if(!lost&&!pending&&visible&&!document.hidden)pending=requestAnimationFrame(tick);
   }
+  function onGrip(e){
+    if(!view||level>0)return false;
+    const box=canvas.getBoundingClientRect(),[x,y]=view.handle;
+    return Math.hypot(e.clientX-box.left-x,e.clientY-box.top-y)<Math.max(29,.72*view.scale);
+  }
+  function hover(value){
+    if(hot===value)return;
+    hot=value;
+    canvas.toggleAttribute('data-handle',value);
+    request();
+  }
+  function describe(){
+    const percent=Math.round(level*100);
+    rail.value=percent;
+    rail.style.setProperty('--at',percent+'%');
+    rail.setAttribute('aria-valuetext',!percent?'Assembled':percent===100?'Exploded':percent+'% exploded');
+    const to=transition?transition.to:level;
+    canvas.setAttribute('aria-label',to>=.5?'Assemble robotic arm':'Explode robotic arm');
+    const verb=touch.matches?'Tap':'Click';
+    const action=transition?'reverse':level>=.5?'assemble':'explode';
+    const label=level>0?'Drag to rotate · '+verb+' to '+action:hot?'Drag to pose · '+verb+' to grip or release':normalHint;
+    // Give just the jaws a two-axis touch target, leaving the rest of the page scrollable.
+    target.hidden=level>0||!view;
+    if(!target.hidden){
+      target.style.left=view.handle[0]+'px';
+      target.style.top=view.handle[1]+'px';
+      target.style.width=target.style.height=2*Math.max(29,.72*view.scale)+'px';
+    }
+    if(hint.textContent!==label)hint.textContent=label;
+    reset.hidden=goal===rest && Math.abs(yaw-initial)<.002 && Math.abs(pitch-elevation)<.002 && !closed;
+  }
+  function interrupt(){
+    transition=null;intro=false;spin=0;
+    gripTarget=closed?1:0;
+  }
+  function animate(to,home=false){
+    interrupt();hover(false);
+    if(home)yaw=initial+Math.atan2(Math.sin(yaw-initial),Math.cos(yaw-initial));
+    const distance=Math.abs(to-level);
+    transition={from:level,to,home,yaw,pitch,goal,elapsed:0,
+      duration:motion.matches?0:(home ? .62 : 1.82*Math.pow(distance,.65))};
+    if(home){closed=false;gripTarget=0;}
+    request();
+  }
+  function toggle(){
+    const at=transition?transition.to:level;
+    animate(at>=.5?0:1);
+  }
   function tick(now){
     pending=0;
-    if(!visible||lost||document.hidden)return;
-    // Bound the rate on high-refresh screens while keeping drag input responsive.
-    if(playing&&!start&&last&&now-last<15){request();return;}
-    const dt=last?Math.min(.09,(now-last)/1000):0;
+    if(lost||!visible||document.hidden)return;
+    const dt=last?Math.min(.08,(now-last)/1000):0;
     last=now;
-    if(playing&&!start)time=(time+dt)%(2*period);
-    const d=scanTo-scanLevel;
-    scanLevel+=Math.sign(d)*Math.min(Math.abs(d),dt*1.27);
-    render();
-    if((playing&&!start)||scanTo!==scanLevel)request();
+    if(transition){
+      const a=transition;
+      a.elapsed+=dt;
+      const p=a.duration?clamp(a.elapsed/a.duration):1;
+      // The parts have their own staggered easing, so the timeline travels evenly.
+      level=mix(a.from,a.to,p);
+      if(a.home){
+        yaw=mix(a.yaw,initial,ease(p));
+        pitch=mix(a.pitch,elevation,ease(p));
+        goal=p===1?rest:lerp(a.goal,rest,ease(p));
+      }
+      if(p===1){
+        level=a.to;transition=null;
+        if(intro){intro=false;grasp=.92;gripTarget=0;}
+      }
+    }
+    if(Math.abs(spin)>.028){
+      yaw+=spin*dt;spin*=Math.exp(-7.6*dt);
+    }else spin=0;
+    if(motion.matches||Math.abs(gripTarget-grasp)<.004)grasp=gripTarget;
+    else grasp=mix(grasp,gripTarget,1-Math.exp(-10*dt));
+    render();describe();
+    if(transition||spin||grasp!==gripTarget)request();
+    else last=0;
   }
-  function togglePlay(value){
-    playing=value;
-    pause.setAttribute('aria-label',value?'Pause animation':'Play animation');
-    pause.dataset.playing=String(value);
-    last=0;request();
+  const limit=(x,min,max)=>Math.max(min,Math.min(max,x));
+  function position(x,y){
+    return [limit(x,-2.73,-.61),limit(y,1.79,3.33),0];
   }
-  function toggleScan(){
-    scanTo=1-scanTo;
-    scan.setAttribute('aria-pressed',String(Boolean(scanTo)));
-    if(motion.matches)scanLevel=scanTo;
-    last=0; request();
+  function moveGrip(start,dx,dy){
+    const {scale,horizontal,vertical}=start.view;
+    // Map a pointer offset back onto the links' plane, damped near an edge-on view.
+    const c=horizontal[0];
+    const x=dx/scale*c/Math.max(.13,c*c);
+    const y=(-dy/scale-vertical[0]*x)/vertical[1];
+    goal=position(start.goal[0]+x,start.goal[1]+y);
   }
-  pause.addEventListener('click',()=>togglePlay(!playing));
-  scan.addEventListener('click',toggleScan);
-  motion.addEventListener('change',()=>togglePlay(!motion.matches));
-  new IntersectionObserver(entries=>{
-    visible=entries[0].isIntersecting;
-    last=0; request();
+  const tiltLimit=a=>limit(a,.095,.82);
+  rail.addEventListener('input',()=>{
+    interrupt();level=Number(rail.value)/100;
+    hover(false);request();
+  });
+  stage.querySelectorAll('[data-level]').forEach(button=>{
+    button.addEventListener('click',()=>animate(Number(button.dataset.level)));
+  });
+  reset.addEventListener('click',()=>animate(level,true));
+  stage.addEventListener('pointerdown',e=>{
+    if(e.target!==canvas&&e.target!==target)return;
+    spin=0;
+    if(!e.isPrimary||e.button!==0||gesture)return;
+    const grip=onGrip(e);
+    gesture={x:e.clientX,y:e.clientY,prev:e.clientX,time:e.timeStamp,yaw,pitch,goal,view,
+      id:e.pointerId,drag:false,grip,speed:0};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(e.target!==canvas&&e.target!==target){hover(false);return;}
+    const g=gesture;
+    if(!g){
+      if(e.pointerType==='mouse')hover(onGrip(e));
+      return;
+    }
+    if(g.id!==e.pointerId)return;
+    const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.drag&&Math.hypot(dx,dy)<5)return;
+    if(!g.drag){
+      interrupt();g.drag=true;hover(g.grip);
+    }
+    if(g.grip)moveGrip(g,dx,dy);
+    else{
+      const k=4.18/canvas.clientWidth;
+      yaw=g.yaw+dx*k;
+      pitch=tiltLimit(g.pitch+dy*2.4/canvas.clientHeight);
+      const v=1000*k*(e.clientX-g.prev)/Math.max(10,e.timeStamp-g.time);
+      g.speed=mix(g.speed,limit(v,-3.5,3.5),.48);
+      g.prev=e.clientX;g.time=e.timeStamp;
+    }
+    request();
+  });
+  canvas.addEventListener('pointerup',e=>{
+    const g=gesture;
+    if(!g||g.id!==e.pointerId)return;
+    gesture=null;
+    if(!g.drag){
+      if(g.grip){
+        interrupt();closed=!closed;gripTarget=closed?1:0;
+      }else toggle();
+    }else if(!g.grip&&!motion.matches&&e.timeStamp-g.time<65)spin=g.speed;
+    hover(e.pointerType==='mouse'&&onGrip(e));request();
+  });
+  canvas.addEventListener('click',e=>{if(e.detail===0)toggle()});
+  canvas.addEventListener('lostpointercapture',e=>{
+    if(gesture?.id===e.pointerId){gesture=null;hover(false);}
+  });
+  stage.addEventListener('pointerleave',()=>{if(!gesture)hover(false)});
+  canvas.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()==='g'&&!level&&!e.repeat&&!e.metaKey&&!e.ctrlKey){
+      interrupt();closed=!closed;gripTarget=closed?1:0;request();return;
+    }
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','Enter',' '].includes(e.key))return;
+    e.preventDefault();
+    if(e.key===' '||e.key==='Enter'){if(!e.repeat)toggle();return;}
+    if(e.key==='Home')return animate(0,true);
+    interrupt();hover(false);
+    const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
+    const dy=Number(e.key==='ArrowUp')-Number(e.key==='ArrowDown');
+    if(e.shiftKey&&level===0)goal=position(goal[0]+dx*.14,goal[1]+dy*.14);
+    else{yaw+=dx*.16;pitch=tiltLimit(pitch+dy*.09);}
+    request();
+  });
+  motion.addEventListener('change',()=>{
+    if(motion.matches){
+      if(transition)transition.duration=0;
+      spin=0;request();
+    }
+  });
+  new IntersectionObserver(([e])=>{
+    visible=e.isIntersecting;last=0;request();
   }).observe(canvas);
   new ResizeObserver(request).observe(canvas);
   new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   document.addEventListener('visibilitychange',()=>{last=0;request()});
-  canvas.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0)return;
-    start={x:e.clientX,yaw};
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove',e=>{
-    if(!start||!canvas.hasPointerCapture(e.pointerId))return;
-    yaw=start.yaw+(e.clientX-start.x)*TAU/canvas.clientWidth;
-    request();
-  });
-  canvas.addEventListener('lostpointercapture',()=>{start=null;last=0;request()});
-  canvas.addEventListener('keydown',e=>{
-    if(!['ArrowLeft','ArrowRight','Home',' '].includes(e.key))return;
-    e.preventDefault();
-    if(e.key===' ')return togglePlay(!playing);
-    yaw=e.key==='Home'?initial:yaw+(e.key==='ArrowRight'?1:-1)*TAU/24;
-    request();
-  });
-  canvas.addEventListener('dblclick',()=>{yaw=initial;request()});
   canvas.addEventListener('webglcontextlost',()=>{
     lost=true;
     stage.classList.remove('ready');
   });
-  render();
+  if(intro){
+    level=1;grasp=.92;gripTarget=.92;
+    transition={from:1,to:0,elapsed:-.32,duration:2.65};
+  }
+  render();describe();
   stage.classList.add('ready');
-  togglePlay(playing);
+  request();
 })();
