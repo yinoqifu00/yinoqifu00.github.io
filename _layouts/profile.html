@@ -11,13 +11,13 @@
   <meta property="og:image" content="{{ site.url }}/{{ site.author.avatar }}">
   <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
   <link rel="preload" href="/parts-to-sim/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/profile.css">
+  <link rel="stylesheet" href="/assets/css/profile.css?v=pick1">
   <script>
     document.documentElement.classList.add('js');
     try { document.documentElement.dataset.theme = localStorage.getItem('profile-theme') || 'light'; } catch {}
   </script>
   <script src="/assets/js/profile.js" defer></script>
-  <script src="/assets/js/arm.js" defer></script>
+  <script src="/assets/js/arm.js?v=pick1" defer></script>
 </head>
 <body>
   <a class="skip" href="#-publications">Skip to publications</a>
@@ -59,8 +59,19 @@
         </div>
       </div>
       <div class="art">
-        <canvas id="arm" width="460" height="380" tabindex="0" role="img" aria-label="Robotic arm point cloud. Drag or press the left and right arrow keys to rotate. Press Home to reset."></canvas>
-        <span aria-hidden="true"><svg><use href="/assets/icons.svg#rotate"/></svg>Drag to rotate</span>
+        <img class="arm-poster" src="/images/arm-poster.webp" alt="Robotic arm grasping a blue cube" width="962" height="718">
+        <canvas id="arm" width="460" height="380" tabindex="0" role="img" aria-label="A robot moves a blue cube between two targets. Drag or use arrow keys to rotate. Home resets the view. Space pauses or resumes."></canvas>
+        <div class="arm-tools">
+          <span aria-hidden="true"><svg><use href="/assets/icons.svg#rotate"/></svg>Drag to rotate</span>
+          <button type="button" class="scan" aria-pressed="false" aria-label="Point cloud">
+            <svg viewBox="0 0 16 16" stroke-width="2.7"><path d="M3 3h.01M8 3h.01M13 3h.01M3 8h.01M8 8h.01M13 8h.01M3 13h.01M8 13h.01M13 13h.01"/></svg>
+            Point cloud
+          </button>
+          <button type="button" class="playback" aria-label="Pause animation" data-playing="true">
+            <svg viewBox="0 0 20 20" stroke-width="3"><path d="M7 5v10m6-10v10"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>
+          </button>
+        </div>
       </div>
     </section>
     <section id="-news" class="news" aria-labelledby="news-title">
