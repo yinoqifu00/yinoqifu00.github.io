@@ -113,14 +113,14 @@ Weiyang Jin, Haoyu Wu, Songchun Zhang, Jun-hao Zhuang, Yaowei Li, Zihan Su, Yumi
 </div>
 </div>
 
-<div class='paper-box'><div class='paper-box-image'><div><div class="badge">Preprint</div><a href="images/discomesh.webp"><img src="images/discomesh.webp" alt="DisCoMesh generates detailed 3D meshes and edits one wing of an eagle" width="100%" loading="lazy" style="box-sizing: border-box; padding: 2em .4em .4em;"></a></div></div>
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">arXiv</div><a href="images/discomesh.webp"><img src="images/discomesh.webp" alt="DisCoMesh generates detailed 3D meshes and edits one wing of an eagle" width="100%" loading="lazy" style="box-sizing: border-box; padding: 2em .4em .4em;"></a></div></div>
 <div class='paper-box-text' markdown="1">
 
-[DisCoMesh: Efficient and Flexible Artist Mesh Generation via Sparse Computation powered Discrete Diffusion](https://moondok.github.io/research/projects/DisCoMesh/)
+[DisCoMesh: Efficient and Flexible Artist Mesh Generation via Sparse Computation powered Discrete Diffusion](https://arxiv.org/abs/2612.42270)
 
 Kaixu Chen, **Xinyu Lian**, Weipeng Zhong, Li Luo, Bo Dai, Feng Zhao, Zhaoyang Lyu
 
-[**GitHub**](https://github.com/Moondok/DisCoMesh)
+[**Project Page**](https://moondok.github.io/research/projects/DisCoMesh/) · [**Code**](https://github.com/Moondok/DisCoMesh)
 
 - DisCoMesh generates 3D mesh parts in parallel and lets artists regenerate a single part while keeping the rest of the mesh intact.
 </div>
